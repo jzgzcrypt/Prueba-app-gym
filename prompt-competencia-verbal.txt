@@ -1,0 +1,71 @@
+Quiero un curso completo sobre COMPETENCIA VERBAL PARA EL TRABAJO: saber expresarme con precisión, explicar un tema de modo que se entienda tal como yo quiero, argumentar y conseguir la reacción que busco en quien me escucha. Pienso en los grandes oradores y en los buenos debatientes: cómo estructuran, cómo eligen las palabras, cómo convencen sin gritar. Lo quiero para usarlo en mi día a día laboral (reuniones, presentaciones, correos, negociaciones y conversaciones difíciles) y para estudiarlo a fondo con una app de aprendizaje.
+
+CÓMO QUIERO QUE ESTÉ ESCRITO (lo más importante):
+- Prosa narrativa, de corrido, como un buen libro de divulgación escrito por un profesor que habla claro. Párrafos que fluyen y se enlazan, separados por una línea en blanco.
+- Nada de listas, viñetas ni apartados con etiquetas en negrita («**Ejemplo:**», «**Ejercicio:**»…).
+- Cada lección enseña con CASOS CONCRETOS: discursos y debates reales y conocidos (Cicerón, Lincoln, Churchill, Martin Luther King, debates televisivos, charlas famosas) y, sobre todo, escenas de trabajo (una reunión, un correo, pedir un aumento, dar una mala noticia). Cuenta qué se dijo, por qué funcionó o falló y qué técnica había detrás.
+- Cuando enseñes una técnica, muestra la MISMA frase dicha mal y dicha bien, dentro del texto («en lugar de decir “…”, di “…”»), para que se vea la diferencia.
+- Cada lección termina con un párrafo en prosa que me proponga qué practicar esta semana en una situación real de trabajo, concreto y de 5-10 minutos.
+- Lenguaje claro y natural, sin adjetivos de relleno ni frases rimbombantes. Todo en español: nada de palabras en inglés salvo nombres propios y títulos de obras.
+- Riguroso: distingue lo demostrado (estudios, autores, datos) de la opinión o la leyenda. No inventes datos, cifras, estudios, nombres ni citas. Las citas, solo si son reales, famosas y sabes seguro que son literales; ante la duda, ninguna. Apóyate en autores reales (Aristóteles, Cicerón, Barbara Minto, Robert Cialdini, Daniel Kahneman, Roger Fisher y William Ury, Chris Voss…) solo con lo que sabes seguro que defendieron.
+
+EXTENSIÓN (obligatorio, no te quedes corto):
+- Cada lección: 7-9 párrafos y unas 800-1.000 palabras. La nota principal y la última, unas 600.
+- Nunca resumas ni acortes para que quepa todo. Si no te cabe, para al terminar una nota completa y espera a que te diga «sigue»; seguiré pidiéndolo hasta el final. Entrega como mucho 3 notas por respuesta y numéralas seguidas entre tandas.
+
+ESTRUCTURA (todas, en este orden, sin saltarte ninguna):
+- Nota principal «Competencia verbal para el trabajo»: qué es hablar bien de verdad, por qué importa y cómo está organizado el curso en sus seis partes. Al final, una tabla breve con las seis partes y qué se consigue en cada una (es la única tabla).
+- Una nota por cada lección, en este orden, que cuelga de la principal:
+  Parte 1, la base:
+  1. Hablar bien es conseguir algo, no sonar bien
+  2. Saber qué quiero que el otro piense, sienta o haga
+  3. Conocer a quien me escucha y qué le importa
+  4. La idea central: la frase que debe quedarse
+  Parte 2, claridad y precisión:
+  5. Empezar por la conclusión
+  6. Estructurar lo que digo: del principio al cierre
+  7. Explicar lo complejo: analogías, ejemplos y nivel justo
+  8. La palabra exacta: precisión y vaguedad
+  9. Cortar: brevedad, ritmo y silencio
+  10. Preguntar para entender antes de explicar
+  Parte 3, persuasión:
+  11. Credibilidad, emoción y lógica
+  12. Argumentar: tesis, razones y pruebas
+  13. Contar historias que convencen
+  14. Cómo se enmarca un tema: lo que se ve primero decide
+  15. Pedir con claridad para provocar la reacción buscada
+  16. Las objeciones: anticiparlas y responderlas
+  Parte 4, voz y presencia:
+  17. La voz: ritmo, pausas y volumen
+  18. El cuerpo y la mirada
+  19. Los nervios: cómo se controlan
+  Parte 5, debate y conversaciones difíciles:
+  20. Debatir: turnos, réplica y no perder el hilo
+  21. Las falacias: detectarlas y no caer en ellas
+  22. Mantener la calma cuando me atacan
+  23. Negociar y pedir lo que quiero
+  24. Dar malas noticias y críticas sin romper la relación
+  Parte 6, el trabajo de cada día:
+  25. Reuniones y presentaciones que se recuerdan
+  26. Correos y mensajes que obtienen respuesta
+- Última nota «Mi plan de entrenamiento de 30 días», que cuelga de la principal: un plan realista y progresivo, escrito en prosa, para practicar lo aprendido con situaciones reales de trabajo, y cómo medir si voy mejorando.
+
+EN CADA NOTA:
+- Si menciona otra nota de la colección, enlázala como [[Título exacto]].
+- Las palabras raras o técnicas, aclaradas con notas al pie: la llamada pegada a la palabra en el texto, «palabra[^1]», y al final de la nota «[^1]: explicación breve.» (2-3 por nota).
+- Lo más importante marcado con ==así== dentro de un párrafo (una o dos frases por nota como mucho).
+- Al final, las mismas 2 #etiquetas en todas las notas de la colección, en minúsculas (por ejemplo #comunicación #oratoria). No inventes etiquetas nuevas en cada nota.
+- Al terminar cada nota, comprueba que no has dejado palabras en inglés ni datos de los que no estés seguro.
+
+FORMATO DE SALIDA (obligatorio):
+Entrega TODO dentro de un único bloque de código markdown, sin texto antes ni después.
+Cada nota empieza con esta cabecera exacta:
+===== NOTA [n] =====
+Tema: Comunicación
+Sección: Competencia verbal
+Tipo: idea
+Dentro de: [título EXACTO de la nota madre; vacío en la principal]
+---
+Después: # Título y el cuerpo en Markdown.
+
+Reglas: no escribas tú el índice (lo pone mi app); no inventes datos, fechas ni citas (si algo es leyenda o dudoso, dilo); no pongas casillas ni tareas; sin introducciones ni despedidas. Si no te cabe todo, termina en una nota completa y espera a que te diga «sigue».
