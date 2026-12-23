@@ -21,6 +21,12 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 
 ## [Sin publicar]
 
+### Añadido
+- **Modo fácil (piloto automático) en Comida.** Un selector `Normal / Fácil` arriba oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`) y 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena), apuntables con un toque. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
+
+### Datos
+- Campo nuevo opcional `comidaFacil` (booleano). Se guarda, se exporta y se importa. Sin migración: si no está, vale `false`.
+
 ### Arreglado
 - **La copia no descargaba nada en algunos móviles.** Ahora prueba a compartir como .json; si el móvil no lo deja (Chrome en Android), como .txt; y si no, la descarga. La descarga ya no se cancela antes de empezar. Nuevo botón «Copiar», que deja la copia en el portapapeles para pegarla en un chat, y un aviso que dice qué ha pasado. Importar acepta .json y .txt.
 

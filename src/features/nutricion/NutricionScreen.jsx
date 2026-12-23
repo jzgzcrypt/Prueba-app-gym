@@ -5,6 +5,7 @@ import { A, C } from "@/design/tokens";
 import { leerComidas, leerMicros, leerTotalDelDia, macrosApunte, mensajeCargar, mensajeDelDia, sumaDelDia } from "@/domain/nutricion/pegar-ia";
 import { ORDEN_MICROS, REFERENCIAS, avisosMicros, estadoMicro, perfilDia, perfilSemana } from "@/domain/nutricion/micros";
 import { cargarHabituales, recomendar } from "@/domain/nutricion/recomendar";
+import { MOMENTOS, anclasHoy, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
 import { ScreenHeader } from "@/features/ui/headers";
 import { Anillo, Boton, Chevron, Icono, IconoCaja, Seccion, Segmentado, Tarjeta } from "@/features/ui/aire";
 
@@ -382,7 +383,52 @@ function Micros({ apuntes, semanaApuntes, esHoy }) {
   );
 }
 
-export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, motor }) {
+function PilotoAutomatico({ apuntes, apuntar }) {
+  const [momentoId, setMomentoId] = useState(() => momentoActual(new Date().getHours()).id);
+  const opciones = opcionesPara(momentoId);
+  const anclas = anclasHoy(apuntes);
+  return (
+    <Tarjeta data-piloto-automatico style={{ padding: "16px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Anclas de proteína</div>
+        <div style={{
+          fontSize: 14, fontWeight: 800, fontVariantNumeric: "tabular-nums",
+          color: anclas.cumplido ? A.verde : A.azul,
+          background: anclas.cumplido ? A.fondo.verde : A.fondo.azul,
+          padding: "4px 10px", borderRadius: 999,
+        }}>
+          {anclas.hechas}/{anclas.objetivo}{anclas.cumplido ? " ✓" : ""}
+        </div>
+      </div>
+
+      <Segmentado
+        opciones={MOMENTOS.map(x => [x.id, x.label])}
+        valor={momentoId}
+        cambiar={setMomentoId}
+        style={{ marginBottom: 12 }}
+      />
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {opciones.map(op => (
+          <button key={op.id} className="btn" data-opcion-piloto={op.id}
+            onClick={() => apuntar({ nombre: op.nombre, kcal: op.kcal, prot: op.prot, hc: op.hc, grasa: op.grasa, desde: "piloto" })}
+            style={{
+              display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
+              background: C.surfaceMuted, borderRadius: 14, padding: "12px 14px", minHeight: 54,
+            }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{op.nombre}</div>
+              <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{op.prot} g proteína</div>
+            </div>
+            <span style={{ fontSize: 14, fontWeight: 700, color: A.azul, flexShrink: 0 }}>+</span>
+          </button>
+        ))}
+      </div>
+    </Tarjeta>
+  );
+}
+
+export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, modoFacil = false, setModoFacil, motor }) {
   const [panel, setPanel] = useState(null); // null | "mias" | "ia"
   const [verIdeas, setVerIdeas] = useState(false);
   const m = comida && comida.macros;
@@ -413,9 +459,20 @@ export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], ap
 
   return (
     <div style={{ padding: "16px 16px 24px" }}>
-      <ScreenHeader title="Comida" subtitle={comida ? (comida.id === "comer" ? "Comer más" : "Comer menos") : ""} />
+      <ScreenHeader title="Comida" subtitle={modoFacil ? "Modo fácil" : comida ? (comida.id === "comer" ? "Comer más" : "Comer menos") : ""} />
 
-      {m && (
+      {setModoFacil && (
+        <Segmentado
+          opciones={[["normal", "Normal"], ["facil", "Fácil"]]}
+          valor={modoFacil ? "facil" : "normal"}
+          cambiar={(v) => setModoFacil(v === "facil")}
+          style={{ marginBottom: 12 }}
+        />
+      )}
+
+      {modoFacil ? (
+        <PilotoAutomatico apuntes={apuntes} apuntar={apuntarNuevo} />
+      ) : m && (
         <Tarjeta data-hoy-comida style={{ padding: "18px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <Anillo pct={llevas.kcal / m.kcal} color={color} tam={124}>
