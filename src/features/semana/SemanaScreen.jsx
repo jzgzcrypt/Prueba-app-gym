@@ -7,11 +7,12 @@ import { DATE_MAP, FLAT_DAYS, WEEKS, claveDia } from "@/domain/plan/calendario";
 import { KpiBlock } from "@/features/semana/KpiBlock";
 import { useArrastrar } from "@/features/semana/arrastrar";
 import { moverTarea } from "@/domain/plan/reprogramar";
+import { resumenActividades } from "@/domain/hoy/actividad-extra";
 const DIAS_C = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 /** "2026-11-02" -> "lunes 2". */
 const fechaCorta = (iso) => { const f = new Date(iso + "T12:00:00"); return DIAS_C[f.getDay()] + " " + f.getDate(); };
 
-export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso, workoutWeights, ritmoReal, pausedRanges, setPausedRanges, aplicarDia = (d) => d, movidas = {}, setMovidas }) {
+export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso, workoutWeights, ritmoReal, pausedRanges, setPausedRanges, aplicarDia = (d) => d, movidas = {}, setMovidas, actividadesExtra = {} }) {
   const week = WEEKS[weekIdx];
   const [kpiOpen, setKpiOpen] = useState(null);
   const [pauseMode, setPauseMode] = useState(false);
@@ -133,7 +134,9 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
                 {(() => {
                   // La duracion solo si el titulo no la dice ya ("Tirada 25 min").
                   const dur = day.tipo !== "libre" && day.dur && !String(day.titulo).includes(day.dur) && (suya || llegada) && !(llegada && conSuya) ? day.dur : "";
-                  const sub = (notaMov + (paused ? "Pausa" : dur)).replace(/ · $/, "");
+                  const extra = resumenActividades(actividadesExtra && actividadesExtra[iso]);
+                  const partes = [notaMov.replace(/ · $/, ""), paused ? "Pausa" : dur, extra ? "+ " + extra : ""].filter(Boolean);
+                  const sub = partes.join(" · ");
                   return sub ? <div style={{ fontSize: 12.5, fontWeight: 500, marginTop: 1, color: C.textDim }}>{sub}</div> : null;
                 })()}
               </div>

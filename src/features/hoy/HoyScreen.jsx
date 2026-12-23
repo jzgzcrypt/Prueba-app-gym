@@ -21,6 +21,7 @@ import { BLOQUE, FECHA_FIN, FECHA_INICIO, FLAT_DAYS, claveDia, todayLocalIso } f
 import { getFraseHoy } from "@/domain/running/frases";
 import { getTecnicaEj } from "@/domain/salud/tecnica";
 import { GuerreroBlock, ListBlock, MagiaBlock, MoveDayBlock, PainBlock } from "@/features/hoy/bloques";
+import { ActividadExtraBlock } from "@/features/hoy/ActividadExtra";
 import { progresoMagia } from "@/domain/habilidades/magia";
 import { WeekDots } from "@/features/ui/WeekDots";
 import { destinoDe, llegadasA } from "@/lib/estado/mover-sesion";
@@ -612,6 +613,10 @@ export function HoyScreen(props) {
             </div>
           </div>
         ))}
+
+        {/* ═══ ACTIVIDAD EXTRA — colapsable ═══ */}
+        <ActividadExtraBlock dayKey={dayKey} expandedBlock={expandedBlock} toggleBlock={toggleBlock}
+          actividadesExtra={props.actividadesExtra} setActividadesExtra={props.setActividadesExtra} pushUndo={props.pushUndo} />
 
         {/* ═══ MOLESTIAS — colapsable ═══ */}
         <PainBlock dayKey={dayKey} expandedBlock={expandedBlock} toggleBlock={toggleBlock}
