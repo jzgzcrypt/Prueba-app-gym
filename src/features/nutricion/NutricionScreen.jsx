@@ -5,9 +5,9 @@ import { A, C } from "@/design/tokens";
 import { leerComidas, leerMicros, leerTotalDelDia, macrosApunte, mensajeCargar, mensajeDelDia, sumaDelDia } from "@/domain/nutricion/pegar-ia";
 import { ORDEN_MICROS, REFERENCIAS, avisosMicros, estadoMicro, perfilDia, perfilSemana } from "@/domain/nutricion/micros";
 import { cargarHabituales, recomendar } from "@/domain/nutricion/recomendar";
-import { MOMENTOS, anclasHoy, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
+import { BASICOS_PILOTO, MOMENTOS, anclasHoy, claveBasico, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
 import { ScreenHeader } from "@/features/ui/headers";
-import { Anillo, Boton, Chevron, Icono, IconoCaja, Seccion, Segmentado, Tarjeta } from "@/features/ui/aire";
+import { Anillo, Boton, Check, Chevron, Icono, IconoCaja, Seccion, Segmentado, Tarjeta } from "@/features/ui/aire";
 
 /**
  * NUTRICION.
@@ -383,52 +383,89 @@ function Micros({ apuntes, semanaApuntes, esHoy }) {
   );
 }
 
-function PilotoAutomatico({ apuntes, apuntar }) {
+function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarcada, lunesIso }) {
   const [momentoId, setMomentoId] = useState(() => momentoActual(new Date().getHours()).id);
+  const [verBasicos, setVerBasicos] = useState(false);
   const opciones = opcionesPara(momentoId);
   const anclas = anclasHoy(apuntes);
+  const marcados = BASICOS_PILOTO.filter(b => compraMarcada[claveBasico(lunesIso, b.id)]).length;
+  const alternarBasico = (id) => {
+    if (!setCompraMarcada) return;
+    const k = claveBasico(lunesIso, id);
+    setCompraMarcada(p => ({ ...p, [k]: !p[k] }));
+  };
   return (
-    <Tarjeta data-piloto-automatico style={{ padding: "16px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Anclas de proteína</div>
-        <div style={{
-          fontSize: 14, fontWeight: 800, fontVariantNumeric: "tabular-nums",
-          color: anclas.cumplido ? A.verde : A.azul,
-          background: anclas.cumplido ? A.fondo.verde : A.fondo.azul,
-          padding: "4px 10px", borderRadius: 999,
-        }}>
-          {anclas.hechas}/{anclas.objetivo}{anclas.cumplido ? " ✓" : ""}
+    <>
+      <Tarjeta data-piloto-automatico style={{ padding: "16px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Anclas de proteína</div>
+          <div style={{
+            fontSize: 14, fontWeight: 800, fontVariantNumeric: "tabular-nums",
+            color: anclas.cumplido ? A.verde : A.azul,
+            background: anclas.cumplido ? A.fondo.verde : A.fondo.azul,
+            padding: "4px 10px", borderRadius: 999,
+          }}>
+            {anclas.hechas}/{anclas.objetivo}{anclas.cumplido ? " ✓" : ""}
+          </div>
         </div>
-      </div>
 
-      <Segmentado
-        opciones={MOMENTOS.map(x => [x.id, x.label])}
-        valor={momentoId}
-        cambiar={setMomentoId}
-        style={{ marginBottom: 12 }}
-      />
+        <Segmentado
+          opciones={MOMENTOS.map(x => [x.id, x.label])}
+          valor={momentoId}
+          cambiar={setMomentoId}
+          style={{ marginBottom: 12 }}
+        />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {opciones.map(op => (
-          <button key={op.id} className="btn" data-opcion-piloto={op.id}
-            onClick={() => apuntar({ nombre: op.nombre, kcal: op.kcal, prot: op.prot, hc: op.hc, grasa: op.grasa, desde: "piloto" })}
-            style={{
-              display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
-              background: C.surfaceMuted, borderRadius: 14, padding: "12px 14px", minHeight: 54,
-            }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{op.nombre}</div>
-              <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{op.prot} g proteína</div>
-            </div>
-            <span style={{ fontSize: 14, fontWeight: 700, color: A.azul, flexShrink: 0 }}>+</span>
-          </button>
-        ))}
-      </div>
-    </Tarjeta>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {opciones.map(op => (
+            <button key={op.id} className="btn" data-opcion-piloto={op.id}
+              onClick={() => apuntar({ nombre: op.nombre, kcal: op.kcal, prot: op.prot, hc: op.hc, grasa: op.grasa, desde: "piloto" })}
+              style={{
+                display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
+                background: C.surfaceMuted, borderRadius: 14, padding: "12px 14px", minHeight: 54,
+              }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{op.nombre}</div>
+                <div style={{ fontSize: 12.5, color: C.textDim, marginTop: 2 }}>{op.prot} g proteína</div>
+              </div>
+              <span style={{ fontSize: 14, fontWeight: 700, color: A.azul, flexShrink: 0 }}>+</span>
+            </button>
+          ))}
+        </div>
+      </Tarjeta>
+
+      <Tarjeta data-basicos-piloto style={{ padding: 0, marginTop: 10, overflow: "hidden" }}>
+        <button className="btn" data-ver-basicos onClick={() => setVerBasicos(!verBasicos)}
+          style={{ width: "100%", minHeight: 50, padding: "0 16px", display: "flex", alignItems: "center", gap: 10, textAlign: "left" }}>
+          <IconoCaja nombre="portapapeles" tono="verde" tam={30} />
+          <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: C.text }}>Básicos en casa</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: marcados === BASICOS_PILOTO.length ? A.verde : C.textDim, fontVariantNumeric: "tabular-nums" }}>
+            {marcados}/{BASICOS_PILOTO.length}
+          </span>
+          <Chevron abierto={verBasicos} />
+        </button>
+        {verBasicos && BASICOS_PILOTO.map(b => {
+          const ok = !!compraMarcada[claveBasico(lunesIso, b.id)];
+          return (
+            <button key={b.id} className="btn" data-basico={b.id} onClick={() => alternarBasico(b.id)}
+              style={{
+                width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "10px 16px",
+                minHeight: 48, borderTop: "1px solid " + C.divider, textAlign: "left",
+              }}>
+              <Check hecho={ok} />
+              <span style={{ flex: 1, fontSize: 14.5, fontWeight: 600, color: ok ? C.textFaint : C.text, textDecoration: ok ? "line-through" : "none" }}>
+                {b.nombre}
+              </span>
+              <span style={{ fontSize: 12.5, color: C.textDim }}>{b.cantidad}</span>
+            </button>
+          );
+        })}
+      </Tarjeta>
+    </>
   );
 }
 
-export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, modoFacil = false, setModoFacil, motor }) {
+export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, modoFacil = false, setModoFacil, compraMarcada = {}, setCompraMarcada, lunesIso = "", motor }) {
   const [panel, setPanel] = useState(null); // null | "mias" | "ia"
   const [verIdeas, setVerIdeas] = useState(false);
   const m = comida && comida.macros;
@@ -471,7 +508,8 @@ export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], ap
       )}
 
       {modoFacil ? (
-        <PilotoAutomatico apuntes={apuntes} apuntar={apuntarNuevo} />
+        <PilotoAutomatico apuntes={apuntes} apuntar={apuntarNuevo}
+          compraMarcada={compraMarcada} setCompraMarcada={setCompraMarcada} lunesIso={lunesIso} />
       ) : m && (
         <Tarjeta data-hoy-comida style={{ padding: "18px 16px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>

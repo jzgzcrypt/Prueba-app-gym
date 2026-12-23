@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MOMENTOS, OBJETIVO_ANCLAS, anclasHoy, momentoActual, opcionesPara } from "../src/domain/nutricion/piloto.js";
+import { BASICOS_PILOTO, MOMENTOS, OBJETIVO_ANCLAS, anclasHoy, claveBasico, momentoActual, opcionesPara } from "../src/domain/nutricion/piloto.js";
 
 test("momentoActual elige el momento correcto segun la hora", () => {
   assert.equal(momentoActual(8).id, "desayuno");
@@ -30,4 +30,11 @@ test("anclasHoy cuenta solo comidas con proteina suficiente", () => {
     { nombre: "Batido whey", prot: 28 },
     { nombre: "Tortilla + verdura", prot: 28 },
   ]), { hechas: 2, objetivo: 2, cumplido: true });
+});
+
+test("BASICOS_PILOTO tiene claves unicas y claveBasico incluye el lunes de la semana", () => {
+  assert.ok(BASICOS_PILOTO.length >= 5);
+  const ids = new Set(BASICOS_PILOTO.map(b => b.id));
+  assert.equal(ids.size, BASICOS_PILOTO.length);
+  assert.equal(claveBasico("2026-12-21", "huevos"), "2026-12-21:piloto-huevos");
 });

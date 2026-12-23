@@ -677,6 +677,8 @@ export default function App() {
             noHechas={noHechas} setNoHechas={setNoHechas}
             pesoHoy={pesosDiarios[todayLocalIso()] ?? null} guardarPeso={guardarPeso}
             pesoDia={pesosDiarios[dayKey] ?? null} comidaDia={(comidasLog[dayKey] || []).length > 0}
+            comidaFacil={comidaFacil} apuntesDia={comidasLog[dayKey] || []}
+            apuntarComida={(ap) => setComidasLog(p => Object.assign({}, p, { [dayKey]: [...(p[dayKey] || []), { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...ap }] }))}
             comidaApuntada={(comidasLog[todayLocalIso()] || []).length > 0}
             onStartWorkoutDe={(k) => setActiveWorkout(k)} capas={capas}
             />
@@ -732,6 +734,7 @@ export default function App() {
             semanaApuntes={WEEKS[currentDay.weekIdx].days.filter(d => d.isoDate <= todayLocalIso()).map(d => comidasLog[claveDia(d)] || [])}
             medidas={medidas} irAProgreso={() => setScreen("progreso")}
             modoFacil={comidaFacil} setModoFacil={setComidaFacil}
+            compraMarcada={compraMarcada} setCompraMarcada={setCompraMarcada} lunesIso={lunesActual}
             motor={{ pesoHoy: pesosDiarios[todayLocalIso()] ?? null, guardarPeso, tendencia: tendenciaHoy, programa }} />
         )}
 

@@ -62,3 +62,22 @@ export function anclasHoy(apuntes) {
   const hechas = lista.filter(a => Number(a?.prot) >= MIN_PROT_ANCLA).length;
   return { hechas, objetivo: OBJETIVO_ANCLAS, cumplido: hechas >= OBJETIVO_ANCLAS };
 }
+
+/** Los basicos que hacen que el piloto automatico funcione toda la semana. */
+export const BASICOS_PILOTO = [
+  { id: "huevos", nombre: "Huevos", cantidad: "1 docena" },
+  { id: "pollo_salmon", nombre: "Pollo o salmón", cantidad: "4–5 raciones" },
+  { id: "queso_batido", nombre: "Queso batido / yogur proteico", cantidad: "4–6 uds" },
+  { id: "jamon", nombre: "Jamón serrano", cantidad: "1–2 sobres" },
+  { id: "verdura", nombre: "Verdura de bolsa / microondas", cantidad: "4–5 bolsas" },
+  { id: "fruta", nombre: "Plátanos y fruta / frutos rojos", cantidad: "para la semana" },
+  { id: "pan_boniato", nombre: "Pan de molde y boniato o arroz vasito", cantidad: "1 pack" },
+  { id: "whey_leche", nombre: "Whey y bebida de almendras", cantidad: "revisar" },
+  { id: "frutos_secos", nombre: "Frutos secos naturales", cantidad: "1 bolsa" },
+];
+
+/** Clave semanal en compraMarcada para un basico del piloto automatico. */
+export function claveBasico(lunesIso, id) {
+  return (lunesIso || "") + ":piloto-" + id;
+}
+

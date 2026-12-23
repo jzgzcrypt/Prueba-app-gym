@@ -22,7 +22,7 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 ## [Sin publicar]
 
 ### Añadido
-- **Modo fácil (piloto automático) en Comida.** Un selector `Normal / Fácil` arriba oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`) y 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena), apuntables con un toque. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
+- **Modo fácil (piloto automático) en Comida y HOY.** Un selector `Normal / Fácil` arriba en Comida oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`), 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena) y una lista semanal «Básicos en casa» (tachable con `compraMarcada`). Cuando está activo, la fila Comida de HOY enseña las anclas y deja apuntar directamente con un toque sin cambiar de pantalla. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
 
 ### Datos
 - Campo nuevo opcional `comidaFacil` (booleano). Se guarda, se exporta y se importa. Sin migración: si no está, vale `false`.
