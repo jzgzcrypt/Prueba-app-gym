@@ -27,6 +27,7 @@ import { WeekDots } from "@/features/ui/WeekDots";
 import { destinoDe, llegadasA } from "@/lib/estado/mover-sesion";
 import { dejarPasar, deshacer, diaHablado, esClave, nombreDe, pendienteDeRecolocar, proponerHueco } from "@/domain/plan/reprogramar";
 import { Recolocar, TraerCarrera } from "@/features/hoy/Recolocar";
+import { DiaDificil } from "@/features/hoy/DiaDificil";
 import { FinPrueba, SentirSemana } from "@/features/hoy/AhoraYAvance";
 import { ListaHoy } from "@/features/hoy/ListaHoy";
 import { CarrerasSemana } from "@/features/ui/CarrerasSemana";
@@ -227,6 +228,16 @@ export function HoyScreen(props) {
           {noHecha && (llegadaPend || (!movidaA && !checked[dayKey])) && (
             <Recolocar dias={diasPlan} key={"nh" + diaSesion.isoDate} dia={diaSesion} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked}
               abiertaInicial onCerrar={() => setNoHecha(false)}>
+              {isToday && (
+                <DiaDificil day={diaSesion} onHechaMinima={(plan) => {
+                  const k = claveDia(diaSesion);
+                  if (!checked[k]) toggleCheck(k);
+                  if (props.setSensaciones) {
+                    props.setSensaciones(p => Object.assign({}, p, { [k]: p[k] ? p[k] + " · " + plan.nota : plan.nota }));
+                  }
+                  setNoHecha(false);
+                }} />
+              )}
               {!esClave(diaSesion) && t !== "compromiso" && (
                 <MoveDayBlock dayKey={dayKey} dias={diasPlan} checked={checked} hoyIso={hoyIso}
                   postponed={props.postponed} setPostponed={props.setPostponed} />

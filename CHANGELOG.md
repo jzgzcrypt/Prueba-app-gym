@@ -22,6 +22,7 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 ## [Sin publicar]
 
 ### Añadido
+- **Versión mínima en días difíciles («No hoy / moverla»).** Antes de recolocar o dejar pasar una sesión de hoy, la app ofrece cuatro salidas de 10–15 min adaptadas al día y al bloqueo real: *Sin energía*, *15 min*, *Molestia* y *En casa*. Al pulsar «Hecha · cuenta el día», se marca la sesión y se deja constancia en sensaciones, sin culpa ni romper el hábito.
 - **Modo fácil (piloto automático) en Comida y HOY.** Un selector `Normal / Fácil` arriba en Comida oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`), 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena) y una lista semanal «Básicos en casa» (tachable con `compraMarcada`). Cuando está activo, la fila Comida de HOY enseña las anclas y deja apuntar directamente con un toque sin cambiar de pantalla. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
 - **Registrar actividad no planificada** (una pachanga, una caminata, bici, pádel o cualquier actividad suelta). En HOY → Más → «Actividad extra», con botones de un toque y entrada rápida de nombre, duración e intensidad; se ve también en Semana y se borra al vaciar el día.
 
