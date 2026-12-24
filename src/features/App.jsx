@@ -679,6 +679,7 @@ export default function App() {
             prueba={prueba} setPrueba={setPruebaSemana} semanaSentir={semanaSentir} setSemanaSentir={setSemanaSentir}
             horasCarrera={horasCarrera} setHorasCarrera={setHorasCarrera}
             actividadesExtra={actividadesExtra} setActividadesExtra={setActividadesExtra} pushUndo={pushUndo}
+            pausedRanges={pausedRanges} setPausedRanges={setPausedRanges}
             noHechas={noHechas} setNoHechas={setNoHechas}
             pesoHoy={pesosDiarios[todayLocalIso()] ?? null} guardarPeso={guardarPeso}
             pesoDia={pesosDiarios[dayKey] ?? null} comidaDia={(comidasLog[dayKey] || []).length > 0}

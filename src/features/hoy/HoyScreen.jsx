@@ -37,6 +37,7 @@ import { carrerasSemana } from "@/domain/progreso/parte";
 import { ahoraToca } from "@/domain/hoy/ahora";
 import { ritmoEsperado } from "@/domain/running/esperado";
 import { anclasHoy, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
+import { alternarPausaDia, pausaDeDia } from "@/domain/plan/pausa";
 import { compararPrueba, diaDePrueba, diaEnPrueba, lunesDe, quedarse, tocaDecidir, volverAlPlan } from "@/domain/hoy/prueba";
 export function HoyScreen(props) {
   const { day, dayKey, isToday, flatIdx, goDay, goToday, isFuerzaDay, isRunDay, isCompromisoDay, mov,
@@ -359,10 +360,28 @@ export function HoyScreen(props) {
         <CarrerasSemana hoyIso={hoyIso} c={carrerasSemana({ semana: { days: FLAT_DAYS.filter(d => d.weekIdx === day.weekIdx) },
           checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, hoyIso })} />
         {isToday && <TarjetaCalendario modo="hoy" horasCarrera={props.horasCarrera} setHorasCarrera={props.setHorasCarrera} />}
+        {(() => {
+          const p = pausaDeDia(props.pausedRanges, day.isoDate);
+          if (!p) return null;
+          return (
+            <div data-dia-pausa style={{ ...CARD, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ flex: 1, fontSize: 14.5, fontWeight: 700, color: C.text }}>
+                {p.label}
+              </div>
+              {props.setPausedRanges && (
+                <button className="btn" data-quitar-pausa onClick={() => props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate))}
+                  style={{ fontSize: 14, fontWeight: 600, color: A.azul, minHeight: 36 }}>
+                  Quitar pausa
+                </button>
+              )}
+            </div>
+          );
+        })()}
         {isToday && (() => {
           const falta = pendienteDeRecolocar({ dias: diasPlan, movidas: props.postponed, checked, hoyIso });
-          return falta ? <Recolocar dias={diasPlan} key={falta.isoDate} dia={falta} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} ayer
-            onHecha={esClave(falta) ? null : () => toggleCheck(claveDia(falta))} /> : null;
+          if (!falta || pausaDeDia(props.pausedRanges, falta.isoDate)) return null;
+          return <Recolocar dias={diasPlan} key={falta.isoDate} dia={falta} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} ayer
+            onHecha={esClave(falta) ? null : () => toggleCheck(claveDia(falta))} />;
         })()}
         {isToday && prueba && tocaDecidir(prueba, hoyIso) && (
           <FinPrueba comp={compararPrueba({ dias: FLAT_DAYS, prueba, checked, cuelloChecks, sentir, aplicar: (d) => diaEnPrueba(d, prueba) })}
