@@ -21,6 +21,9 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 
 ## [Sin publicar]
 
+### Añadido
+- **Versión mínima en días difíciles («No hoy / moverla»).** Antes de recolocar o dejar pasar una sesión de hoy, la app ofrece cuatro salidas de 10–15 min adaptadas al día y al bloqueo real: *Sin energía*, *15 min*, *Molestia* y *En casa*. Al pulsar «Hecha · cuenta el día», se marca la sesión y se deja constancia en sensaciones, sin culpa ni romper el hábito.
+
 ### Arreglado
 - **La copia no descargaba nada en algunos móviles.** Ahora prueba a compartir como .json; si el móvil no lo deja (Chrome en Android), como .txt; y si no, la descarga. La descarga ya no se cancela antes de empezar. Nuevo botón «Copiar», que deja la copia en el portapapeles para pegarla en un chat, y un aviso que dice qué ha pasado. Importar acepta .json y .txt.
 
