@@ -126,6 +126,8 @@ export default function App() {
   const [horasCarrera, setHorasCarrera] = useState(null);
   // Actividades no planificadas (pachanga, caminata, bici, etc.): { dayKey: [{ id, nombre, min, intensidad }] }
   const [actividadesExtra, setActividadesExtra] = useState({});
+  // Modo facil de Comida (piloto automatico sin anillos ni kcal).
+  const [comidaFacil, setComidaFacil] = useState(false);
   const [semanaSentir, setSemanaSentir] = useState({}); // { lunesIso: { nota 1-5, frase } } // [{id,nombre,kcal,prot,hc,grasa}]; null = las del menu de casa
   // Los cambios de alimento sobre el menu del dia: "hoy no hay salmon, hay
   // merluza". { dayKey: { "cena:salmon": "merluza" } }
@@ -192,7 +194,7 @@ export default function App() {
     ["semanaSentir", setSemanaSentir, {}], ["noHechas", setNoHechas, {}], ["cambiosMenu", setCambiosMenu, {}],
     ["menuEditado", setMenuEditado, {}], ["compraMarcada", setCompraMarcada, {}], ["comidasFuera", setComidasFuera, FUERA_POR_DEFECTO],
     ["bloquesHistorial", setBloquesHistorial, null], ["ultimoBackup", setUltimoBackup, null], ["cuelloFaseManual", setCuelloFaseManual, null],
-    ["horasCarrera", setHorasCarrera, null], ["actividadesExtra", setActividadesExtra, {}],
+    ["horasCarrera", setHorasCarrera, null], ["actividadesExtra", setActividadesExtra, {}], ["comidaFacil", setComidaFacil, false],
   ];
   /** Pone los datos en la app. `reemplazar`: lo que no venga vuelve a su valor de partida (importar una copia). */
   const aplicarDatos = (d, reemplazar) => {
@@ -302,7 +304,7 @@ export default function App() {
       flaggedExercises, pausedRanges, workoutProgress, magiaProgress, magiaRepaso, magiaLog,
       guerreroLog, workoutWeights, workoutReps, medidas, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, phaseAdjustNote,
       currentWeekOverride, weeklyLog, comidasLog, comidasHabituales, pruebaSemana, semanaSentir, noHechas, cambiosMenu, menuEditado, compraMarcada, comidasFuera,
-      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra,
+      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra, comidaFacil,
     };
     // Se deja a mano el ultimo estado conocido para poder guardarlo de golpe
     // si la app se cierra antes de que venza la espera de abajo.
@@ -313,7 +315,7 @@ export default function App() {
       flaggedExercises, pausedRanges, workoutProgress, magiaProgress, magiaRepaso, magiaLog,
       guerreroLog, workoutWeights, workoutReps, medidas, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, phaseAdjustNote,
       currentWeekOverride, weeklyLog, comidasLog, comidasHabituales, pruebaSemana, semanaSentir, noHechas, cambiosMenu, menuEditado, compraMarcada, comidasFuera,
-      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra, storageReady, cargaFallida]);
+      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra, comidaFacil, storageReady, cargaFallida]);
 
   // La prueba de 2 semanas es una capa encima del plan: el plan no se toca.
   const prueba = pruebaDe(pruebaSemana);
@@ -680,6 +682,8 @@ export default function App() {
             noHechas={noHechas} setNoHechas={setNoHechas}
             pesoHoy={pesosDiarios[todayLocalIso()] ?? null} guardarPeso={guardarPeso}
             pesoDia={pesosDiarios[dayKey] ?? null} comidaDia={(comidasLog[dayKey] || []).length > 0}
+            comidaFacil={comidaFacil} apuntesDia={comidasLog[dayKey] || []}
+            apuntarComida={(ap) => setComidasLog(p => Object.assign({}, p, { [dayKey]: [...(p[dayKey] || []), { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...ap }] }))}
             comidaApuntada={(comidasLog[todayLocalIso()] || []).length > 0}
             onStartWorkoutDe={(k) => setActiveWorkout(k)} capas={capas}
             />
@@ -735,6 +739,8 @@ export default function App() {
                                       objetivoDe: (d) => comidaDelDia(d, objetivosSemana).macros })}
             semanaApuntes={WEEKS[currentDay.weekIdx].days.filter(d => d.isoDate <= todayLocalIso()).map(d => comidasLog[claveDia(d)] || [])}
             medidas={medidas} irAProgreso={() => setScreen("progreso")}
+            modoFacil={comidaFacil} setModoFacil={setComidaFacil}
+            compraMarcada={compraMarcada} setCompraMarcada={setCompraMarcada} lunesIso={lunesActual}
             motor={{ pesoHoy: pesosDiarios[todayLocalIso()] ?? null, guardarPeso, tendencia: tendenciaHoy, programa }} />
         )}
 

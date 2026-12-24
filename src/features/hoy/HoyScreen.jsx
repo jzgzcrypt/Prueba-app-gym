@@ -35,6 +35,7 @@ import { citaCarrera } from "@/domain/hoy/cita";
 import { carrerasSemana } from "@/domain/progreso/parte";
 import { ahoraToca } from "@/domain/hoy/ahora";
 import { ritmoEsperado } from "@/domain/running/esperado";
+import { anclasHoy, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
 import { compararPrueba, diaDePrueba, diaEnPrueba, lunesDe, quedarse, tocaDecidir, volverAlPlan } from "@/domain/hoy/prueba";
 export function HoyScreen(props) {
   const { day, dayKey, isToday, flatIdx, goDay, goToday, isFuerzaDay, isRunDay, isCompromisoDay, mov,
@@ -172,6 +173,10 @@ export function HoyScreen(props) {
     if (x.id === "pierna") return { ...x, sub: "Después de correr: " + day.pierna10.map(e => e.nombre.split(" ")[0].toLowerCase()).join(", ") };
     if (x.id === "medir") return { ...x, sub: "Cada 2 semanas, en ayunas" };
     if (x.id === "peso") return { ...x, ahora: ahoraId === "peso", sub: props.pesoDia != null ? String(props.pesoDia).replace(".", ",") + " kg" : "" };
+    if (props.comidaFacil) {
+      const an = anclasHoy(props.apuntesDia);
+      return { ...x, ahora: ahoraId === "comida", sub: "Anclas " + an.hechas + "/" + an.objetivo + (an.cumplido ? " ✓" : "") };
+    }
     return { ...x, ahora: ahoraId === "comida", sub: "" };
   });
   const estadoDe = (id) => (filasLista.find(f => f.id === id) || {}).estado;
@@ -273,6 +278,27 @@ export function HoyScreen(props) {
       </div>
     );
     if (id === "peso") return <PesoFila valor={props.pesoDia} guardar={(kg) => props.guardarPeso(kg, dayKey)} noHoy={() => { marcarNo("peso", true); cerrar(); }} />;
+    if (props.comidaFacil && props.apuntarComida) {
+      const mom = momentoActual(new Date().getHours());
+      const ops = opcionesPara(mom.id);
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {ops.map(op => (
+            <button key={op.id} className="btn" data-hoy-piloto={op.id}
+              onClick={() => { props.apuntarComida({ nombre: op.nombre, kcal: op.kcal, prot: op.prot, hc: op.hc, grasa: op.grasa, desde: "piloto" }); cerrar(); }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%", textAlign: "left",
+                       background: C.surfaceMuted, borderRadius: 12, padding: "10px 12px", minHeight: 46 }}>
+              <span style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{op.nombre}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: A.azul, flexShrink: 0 }}>+</span>
+            </button>
+          ))}
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 2 }}>
+            <button className="btn" onClick={props.irANutricion} style={enlace}>Abrir Comida</button>
+            {!props.comidaDia && <button className="btn" data-no-hoy onClick={() => { marcarNo("comida", true); cerrar(); }} style={{ ...enlace, color: C.textDim }}>No hoy</button>}
+          </div>
+        </div>
+      );
+    }
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <Boton tipo="color" color={A.verde} onClick={props.irANutricion} style={{ flex: 1 }}>{props.comidaDia ? "Ver en Nutrición" : "Apuntar en Nutrición"}</Boton>
