@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { A, C, TAP_MIN, TYPE } from "@/design/tokens";
 import { Boton, Check, Chevron, IconoCaja, Tarjeta } from "@/features/ui/aire";
 import { DATE_MAP, FLAT_DAYS, WEEKS, claveDia } from "@/domain/plan/calendario";
@@ -17,6 +17,10 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
   const [kpiOpen, setKpiOpen] = useState(null);
   const [pauseMode, setPauseMode] = useState(false);
   const [pauseSelection, setPauseSelection] = useState([]);
+  const activaRef = useRef(null);
+  useEffect(() => {
+    activaRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [weekIdx]);
 
   const isPaused = (dayKey) => pausedRanges.some(r => r.days.includes(dayKey));
 
@@ -79,7 +83,7 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
 
       <div style={{ display: "flex", background: "#E4E4E9", borderRadius: 10, padding: 2, marginTop: 12, overflowX: "auto" }}>
         {WEEKS.map((w, i) => (
-          <button key={w.n} className="btn" onClick={() => setWeekIdx(i)} style={{
+          <button key={w.n} ref={weekIdx === i ? activaRef : null} className="btn" onClick={() => setWeekIdx(i)} style={{
             flex: "1 0 auto", minWidth: 42, minHeight: 32, borderRadius: 8, fontSize: 13, fontWeight: 600,
             background: weekIdx === i ? "#fff" : "transparent", color: weekIdx === i ? C.text : "#3A3A3C",
             boxShadow: weekIdx === i ? "0 1px 3px rgba(0,0,0,.1)" : "none",
