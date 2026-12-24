@@ -15,7 +15,8 @@ import { quitarMovimientosDe } from "./mover-sesion.js";
 
 /** Claves que guardan UN valor por dia, indexadas por dayKey exacto. */
 const POR_DIA = ["notes", "painLog", "magiaLog", "guerreroLog", "workoutWeights", "workoutReps", "workoutProgress",
-                 "ritmoReal", "ritmoTramos", "gps", "pesosDiarios", "sensaciones", "comidasLog", "cambiosMenu", "noHechas"];
+                 "ritmoReal", "ritmoTramos", "gps", "pesosDiarios", "sensaciones", "comidasLog", "cambiosMenu", "noHechas",
+                 "actividadesExtra"];
 
 /** Claves donde un dia puede tener varias entradas: el propio dayKey y
  *  ademas sufijos como "1-3-m" (cuello manana) o "1-3-movenf" (movilidad). */

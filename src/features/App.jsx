@@ -124,6 +124,8 @@ export default function App() {
   const [noHechas, setNoHechas] = useState({}); // { iso: [id] } lo de "Ahora toca" que dijiste que no hiciste
   // A que hora sales a correr el martes, el jueves y el domingo (domain/hoy/cita.js). null: sin elegir.
   const [horasCarrera, setHorasCarrera] = useState(null);
+  // Actividades no planificadas (pachanga, caminata, bici, etc.): { dayKey: [{ id, nombre, min, intensidad }] }
+  const [actividadesExtra, setActividadesExtra] = useState({});
   const [semanaSentir, setSemanaSentir] = useState({}); // { lunesIso: { nota 1-5, frase } } // [{id,nombre,kcal,prot,hc,grasa}]; null = las del menu de casa
   // Los cambios de alimento sobre el menu del dia: "hoy no hay salmon, hay
   // merluza". { dayKey: { "cena:salmon": "merluza" } }
@@ -190,7 +192,7 @@ export default function App() {
     ["semanaSentir", setSemanaSentir, {}], ["noHechas", setNoHechas, {}], ["cambiosMenu", setCambiosMenu, {}],
     ["menuEditado", setMenuEditado, {}], ["compraMarcada", setCompraMarcada, {}], ["comidasFuera", setComidasFuera, FUERA_POR_DEFECTO],
     ["bloquesHistorial", setBloquesHistorial, null], ["ultimoBackup", setUltimoBackup, null], ["cuelloFaseManual", setCuelloFaseManual, null],
-    ["horasCarrera", setHorasCarrera, null],
+    ["horasCarrera", setHorasCarrera, null], ["actividadesExtra", setActividadesExtra, {}],
   ];
   /** Pone los datos en la app. `reemplazar`: lo que no venga vuelve a su valor de partida (importar una copia). */
   const aplicarDatos = (d, reemplazar) => {
@@ -300,7 +302,7 @@ export default function App() {
       flaggedExercises, pausedRanges, workoutProgress, magiaProgress, magiaRepaso, magiaLog,
       guerreroLog, workoutWeights, workoutReps, medidas, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, phaseAdjustNote,
       currentWeekOverride, weeklyLog, comidasLog, comidasHabituales, pruebaSemana, semanaSentir, noHechas, cambiosMenu, menuEditado, compraMarcada, comidasFuera,
-      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera,
+      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra,
     };
     // Se deja a mano el ultimo estado conocido para poder guardarlo de golpe
     // si la app se cierra antes de que venza la espera de abajo.
@@ -311,7 +313,7 @@ export default function App() {
       flaggedExercises, pausedRanges, workoutProgress, magiaProgress, magiaRepaso, magiaLog,
       guerreroLog, workoutWeights, workoutReps, medidas, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, phaseAdjustNote,
       currentWeekOverride, weeklyLog, comidasLog, comidasHabituales, pruebaSemana, semanaSentir, noHechas, cambiosMenu, menuEditado, compraMarcada, comidasFuera,
-      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, storageReady, cargaFallida]);
+      bloquesHistorial, ultimoBackup, cuelloFaseManual, onboardingVisto, horasCarrera, actividadesExtra, storageReady, cargaFallida]);
 
   // La prueba de 2 semanas es una capa encima del plan: el plan no se toca.
   const prueba = pruebaDe(pruebaSemana);
@@ -366,7 +368,7 @@ export default function App() {
   // para poder decirlo, y deja el deshacer preparado por si era un error.
   const vaciarDia = (clave) => {
     const actual = { checked, cuelloChecks, notes, painLog, magiaLog, guerreroLog,
-                     workoutWeights, workoutReps, workoutProgress, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, comidasLog, cambiosMenu };
+                     workoutWeights, workoutReps, workoutProgress, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, comidasLog, cambiosMenu, actividadesExtra };
     const cuantas = cuantoHayEn(actual, clave);
     if (!cuantas) return 0;
     const { estado } = limpiarDia(actual, clave);
@@ -376,6 +378,7 @@ export default function App() {
     setWorkoutProgress(estado.workoutProgress); setRitmoReal(estado.ritmoReal);
     setRitmoTramos(estado.ritmoTramos); setGps(estado.gps); setPesosDiarios(estado.pesosDiarios); setSensaciones(estado.sensaciones);
     setPostponed(estado.postponed); setComidasLog(estado.comidasLog); setCambiosMenu(estado.cambiosMenu);
+    setActividadesExtra(estado.actividadesExtra);
     pushUndo("Día vaciado", () => {
       setChecked(actual.checked); setCuelloChecks(actual.cuelloChecks); setNotes(actual.notes);
       setPainLog(actual.painLog); setMagiaLog(actual.magiaLog); setGuerreroLog(actual.guerreroLog);
@@ -383,6 +386,7 @@ export default function App() {
       setWorkoutProgress(actual.workoutProgress); setRitmoReal(actual.ritmoReal);
       setRitmoTramos(actual.ritmoTramos); setGps(actual.gps); setPesosDiarios(actual.pesosDiarios); setSensaciones(actual.sensaciones);
       setPostponed(actual.postponed); setComidasLog(actual.comidasLog); setCambiosMenu(actual.cambiosMenu);
+      setActividadesExtra(actual.actividadesExtra);
     });
     return cuantas;
   };
@@ -639,7 +643,7 @@ export default function App() {
             isFuerzaDay={isFuerzaDay} isRunDay={isRunDay} isCompromisoDay={isCompromisoDay} mov={mov}
             comida={comida} vaciarDia={vaciarDia}
             irANutricion={() => setScreen("nutricion")}
-            cosasEnElDia={cuantoHayEn({ checked, cuelloChecks, notes, painLog, magiaLog, guerreroLog, workoutWeights, workoutReps, workoutProgress, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, comidasLog, cambiosMenu }, dayKey)}
+            cosasEnElDia={cuantoHayEn({ checked, cuelloChecks, notes, painLog, magiaLog, guerreroLog, workoutWeights, workoutReps, workoutProgress, ritmoReal, ritmoTramos, gps, pesosDiarios, sensaciones, postponed, comidasLog, cambiosMenu, actividadesExtra }, dayKey)}
             cuelloEj={cuelloEj} cuelloChecks={cuelloChecks} toggleCuello={toggleCuello}
             checked={checked} toggleCheck={toggleCheck} mainDone={mainDone}
             workoutProgress={workoutProgress[dayKey]} onStartWorkout={() => setActiveWorkout(dayKey)}
@@ -672,6 +676,7 @@ export default function App() {
             bloquesHistorial={bloquesHistorial}
             prueba={prueba} setPrueba={setPruebaSemana} semanaSentir={semanaSentir} setSemanaSentir={setSemanaSentir}
             horasCarrera={horasCarrera} setHorasCarrera={setHorasCarrera}
+            actividadesExtra={actividadesExtra} setActividadesExtra={setActividadesExtra} pushUndo={pushUndo}
             noHechas={noHechas} setNoHechas={setNoHechas}
             pesoHoy={pesosDiarios[todayLocalIso()] ?? null} guardarPeso={guardarPeso}
             pesoDia={pesosDiarios[dayKey] ?? null} comidaDia={(comidasLog[dayKey] || []).length > 0}
@@ -689,7 +694,8 @@ export default function App() {
           <SemanaScreen weekIdx={weekIdx} setWeekIdx={setWeekIdx} jumpToDay={jumpToDay} aplicarDia={capas}
             checked={checked} todayIso={FLAT_DAYS[todayIdx].isoDate}
             workoutWeights={workoutWeights} ritmoReal={ritmoReal}
-            pausedRanges={pausedRanges} setPausedRanges={setPausedRanges} movidas={postponed} setMovidas={setPostponed} />
+            pausedRanges={pausedRanges} setPausedRanges={setPausedRanges} movidas={postponed} setMovidas={setPostponed}
+            actividadesExtra={actividadesExtra} />
         )}
 
         {(screen === "ejercicios" || screen === "coach") && (

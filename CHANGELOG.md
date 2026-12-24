@@ -21,6 +21,12 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 
 ## [Sin publicar]
 
+### Añadido
+- **Registrar actividad no planificada** (una pachanga, una caminata, bici, pádel o cualquier actividad suelta). En HOY → Más → «Actividad extra», con botones de un toque y entrada rápida de nombre, duración e intensidad; se ve también en Semana y se borra al vaciar el día.
+
+### Datos
+- Campo nuevo opcional `actividadesExtra` (`{ dayKey: [{ id, nombre, min, intensidad }] }`). Se guarda, se exporta y se importa. Sin migración: si no está, vale `{}`.
+
 ### Arreglado
 - **La copia no descargaba nada en algunos móviles.** Ahora prueba a compartir como .json; si el móvil no lo deja (Chrome en Android), como .txt; y si no, la descarga. La descarga ya no se cancela antes de empezar. Nuevo botón «Copiar», que deja la copia en el portapapeles para pegarla en un chat, y un aviso que dice qué ha pasado. Importar acepta .json y .txt.
 
