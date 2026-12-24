@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { A, C, TAP_MIN, TYPE } from "@/design/tokens";
-import { Boton, Check, Chevron, IconoCaja, Tarjeta } from "@/features/ui/aire";
+import { Boton, Check, Chevron, IconoCaja, Segmentado, Tarjeta } from "@/features/ui/aire";
 import { DATE_MAP, FLAT_DAYS, WEEKS, claveDia } from "@/domain/plan/calendario";
 import { KpiBlock } from "@/features/semana/KpiBlock";
 import { useArrastrar } from "@/features/semana/arrastrar";
@@ -83,17 +83,14 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
 
       {pauseMode && (
         <Tarjeta data-pausa-panel style={{ padding: "12px 14px", marginTop: 8 }}>
-          <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-            {MOTIVOS_PAUSA.map(m => (
-              <button key={m} className="btn" onClick={() => setPauseMotivo(m)} style={{
-                flex: 1, minHeight: 34, borderRadius: 10, fontSize: 12.5, fontWeight: 700,
-                background: pauseMotivo === m ? A.azul : C.surfaceMuted,
-                color: pauseMotivo === m ? "#fff" : C.textDim,
-              }}>{m}</button>
-            ))}
-          </div>
+          <Segmentado
+            opciones={MOTIVOS_PAUSA.map(m => [m, m])}
+            valor={pauseMotivo}
+            cambiar={setPauseMotivo}
+            style={{ marginBottom: 10 }}
+          />
           <Boton tipo="oscuro" onClick={confirmPause}>
-            {pauseSelection.length ? "Guardar (" + pauseSelection.length + (pauseSelection.length === 1 ? " día)" : " días)") : "Quitar pausas de la semana"}
+            {pauseSelection.length ? "Guardar · " + pauseSelection.length + (pauseSelection.length === 1 ? " día" : " días") : "Quitar pausas"}
           </Boton>
         </Tarjeta>
       )}
@@ -142,28 +139,28 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
               width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 12, padding: "11px 16px", minHeight: 64,
               borderTop: i ? "1px solid " + C.divider : "none",
               background: arrastre && arrastre.sobre === i ? A.fondo.azul : selected ? A.fondo.azul : isT ? "#F0F6FF" : C.card,
-              opacity: paused ? 0.65 : 1, position: "relative", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
+              position: "relative", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
               ...(arrastre && arrastre.desde === i ? { transform: "translateY(" + arrastre.dy + "px) scale(1.02)", zIndex: 2,
                   boxShadow: "0 8px 24px rgba(0,0,0,.15)", borderRadius: 14, transition: "none" } : { transition: "background .15s" }) }}>
               <div style={{ width: 34, textAlign: "center", flexShrink: 0 }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: C.textDim }}>{day.dow.slice(0, 3)}</div>
                 <div style={{ fontSize: 19, fontWeight: 800, color: isT ? A.azul : C.text }}>{String(day.date).split(" ")[0]}</div>
               </div>
-              <IconoCaja nombre={ico} tono={tono} tam={34} />
+              <IconoCaja nombre={ico} tono={paused ? "gris" : tono} tam={34} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 15, fontWeight: 600, color: done || paused || noHecha || (!suya && !llegada) ? C.textDim : C.text, textDecoration: noHecha ? "line-through" : "none",
                               overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{day.titulo}</div>
                 {(() => {
                   // La duracion solo si el titulo no la dice ya ("Tirada 25 min").
-                  const dur = day.tipo !== "libre" && day.dur && !String(day.titulo).includes(day.dur) && (suya || llegada) && !(llegada && conSuya) ? day.dur : "";
+                  const dur = !paused && day.tipo !== "libre" && day.dur && !String(day.titulo).includes(day.dur) && (suya || llegada) && !(llegada && conSuya) ? day.dur : "";
                   const extra = resumenActividades(actividadesExtra && actividadesExtra[iso]);
-                  const partes = [notaMov.replace(/ · $/, ""), paused ? pausaInfo.label : dur, extra ? "+ " + extra : ""].filter(Boolean);
+                  const partes = [notaMov.replace(/ · $/, ""), dur, extra ? "+ " + extra : ""].filter(Boolean);
                   const sub = partes.join(" · ");
                   return sub ? <div style={{ fontSize: 12.5, fontWeight: 500, marginTop: 1, color: C.textDim }}>{sub}</div> : null;
                 })()}
               </div>
               {pauseMode ? <Check hecho={selected} color={A.azul} />
-                : paused ? <span data-en-pausa style={{ fontSize: 11.5, fontWeight: 700, color: C.textDim, background: "#E5E5EA", padding: "3px 8px", borderRadius: 999, flexShrink: 0 }}>{pausaInfo.label}</span>
+                : paused ? <span data-en-pausa style={{ fontSize: 12, fontWeight: 600, color: C.textDim, background: "#EFEFF4", padding: "4px 10px", borderRadius: 999, flexShrink: 0 }}>{pausaInfo.label}</span>
                 : day.tipo === "libre" ? <Chevron />
                 : movida ? null
                 : noHecha ? <span data-no-hecha aria-label="No hecha" style={{ width: 26, height: 26, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",

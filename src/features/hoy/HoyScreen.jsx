@@ -93,11 +93,12 @@ export function HoyScreen(props) {
   const thisDate = new Date(day.isoDate || startDate);
   const daysSinceStart = Math.round((thisDate - startDate) / (1000*60*60*24));
   const isMedicionDay = daysSinceStart >= 0 && daysSinceStart % 14 === 0;
+  const pausaHoy = pausaDeDia(props.pausedRanges, day.isoDate);
   const planAhora = ahoraToca({ hora: new Date().getHours(), day: diaSesion,
-    sesionHecha: !llegadaPend && (day.tipo === "libre" || !!checked[dayKey] || !!movidaA),
+    sesionHecha: !llegadaPend && (day.tipo === "libre" || !!checked[dayKey] || !!movidaA || !!pausaHoy),
     sesionNo: !llegadaPend && !checked[dayKey] && movidaA === "pasa",
-    sesionMovida: !llegadaPend && !checked[dayKey] && /^\d{4}-/.test(movidaA || ""),
-    extras: { pierna: !!day.pierna10 && !movidaA, piernaHecha: !!checked[dayKey + "-pierna"],
+    sesionMovida: !llegadaPend && !checked[dayKey] && (!!pausaHoy || /^\d{4}-/.test(movidaA || "")),
+    extras: { pierna: !!day.pierna10 && !movidaA && !pausaHoy, piernaHecha: !!checked[dayKey + "-pierna"],
               medir: isMedicionDay, medirHecho: !!checked[dayKey + "-medir"] },
     cuello: { m: cM, t: cT, n: cN }, pesado: props.pesoDia != null, comidaApuntada: !!props.comidaDia, noHechas: noHechasHoy });
   const lunesHoy = lunesDe(hoyIso);
@@ -154,6 +155,7 @@ export function HoyScreen(props) {
   const esp = ritmoEsperado({ day: diaSesion, dias: FLAT_DAYS, ritmoReal: props.ritmoReal, gps: props.gps });
   const destinoTxt = (iso) => { const d = FLAT_DAYS.find(x => x.isoDate === iso); return d ? diaHablado(d).replace(/^el /, "") : iso; };
   const subSesion = () => {
+    if (!llegadaPend && pausaHoy) return pausaHoy.label;
     if (!llegadaPend && movidaA === "pasa") return "La dejaste pasar. Sin drama.";
     if (!llegadaPend && /^\d{4}-/.test(movidaA || "")) return "Movida al " + destinoTxt(movidaA);
     const partes = [];
@@ -208,6 +210,16 @@ export function HoyScreen(props) {
   const detalleFila = (id, cerrar) => {
     if (id === "sesion") {
       if (!llegadaPend && movidaA) return estadoMovida;
+      if (!llegadaPend && pausaHoy) return (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <span style={{ fontSize: 14, color: C.textDim }}>{pausaHoy.label}</span>
+          {props.setPausedRanges && (
+            <button className="btn" onClick={() => { props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate)); cerrar(); }} style={enlace}>
+              Quitar pausa
+            </button>
+          )}
+        </div>
+      );
       const t = diaSesion.tipo;
       const puedeEmpezar = !checked[diaSesion.isoDate] && (isToday || day.isoDate > hoyIso) && /^(run|test|objetivo|fuerza)$/.test(t);
       return (
@@ -229,6 +241,15 @@ export function HoyScreen(props) {
           {noHecha && (llegadaPend || (!movidaA && !checked[dayKey])) && (
             <Recolocar dias={diasPlan} key={"nh" + diaSesion.isoDate} dia={diaSesion} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked}
               abiertaInicial onCerrar={() => setNoHecha(false)}>
+              {props.setPausedRanges && !llegadaPend && (
+                <button className="btn" data-marcar-festivo onClick={() => {
+                  props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate, "Festivo"));
+                  setNoHecha(false);
+                  cerrar();
+                }} style={{ fontSize: 14, fontWeight: 600, color: A.azul, minHeight: 36 }}>
+                  Marcar como festivo
+                </button>
+              )}
               {isToday && (
                 <DiaDificil day={diaSesion} onHechaMinima={(plan) => {
                   const k = claveDia(diaSesion);
@@ -360,23 +381,20 @@ export function HoyScreen(props) {
         <CarrerasSemana hoyIso={hoyIso} c={carrerasSemana({ semana: { days: FLAT_DAYS.filter(d => d.weekIdx === day.weekIdx) },
           checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, hoyIso })} />
         {isToday && <TarjetaCalendario modo="hoy" horasCarrera={props.horasCarrera} setHorasCarrera={props.setHorasCarrera} />}
-        {(() => {
-          const p = pausaDeDia(props.pausedRanges, day.isoDate);
-          if (!p) return null;
-          return (
-            <div data-dia-pausa style={{ ...CARD, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ flex: 1, fontSize: 14.5, fontWeight: 700, color: C.text }}>
-                {p.label}
-              </div>
-              {props.setPausedRanges && (
-                <button className="btn" data-quitar-pausa onClick={() => props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate))}
-                  style={{ fontSize: 14, fontWeight: 600, color: A.azul, minHeight: 36 }}>
-                  Quitar pausa
-                </button>
-              )}
+        {pausaHoy && (
+          <div data-dia-pausa style={{ ...CARD, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+            <IconoCaja nombre="calendario" tono="gris" tam={34} />
+            <div style={{ flex: 1, fontSize: 15, fontWeight: 600, color: C.text }}>
+              {pausaHoy.label}
             </div>
-          );
-        })()}
+            {props.setPausedRanges && (
+              <button className="btn" data-quitar-pausa onClick={() => props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate))}
+                style={{ fontSize: 14, fontWeight: 600, color: A.azul, minHeight: 36 }}>
+                Quitar
+              </button>
+            )}
+          </div>
+        )}
         {isToday && (() => {
           const falta = pendienteDeRecolocar({ dias: diasPlan, movidas: props.postponed, checked, hoyIso });
           if (!falta || pausaDeDia(props.pausedRanges, falta.isoDate)) return null;
