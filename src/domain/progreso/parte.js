@@ -11,6 +11,7 @@
  * Puro: recibe los datos, devuelve lo que se pinta.
  */
 import { seriesDe } from "../fuerza/registro.js";
+import { pausaDeDia } from "../plan/pausa.js";
 import { fechaDeMedida } from "./informe.js";
 import { diasParaMedir, textoTiempo } from "./libreta.js";
 import { textoDiferencia, tuContraElPlan } from "./plan-vs-real.js";
@@ -43,10 +44,11 @@ const coma = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
  * Es lo que predice si llegas al 7K. Cuentan martes, jueves y domingo (las
  * activaciones de vispera no son una carrera mas). Hecha: marcada, con GPS o
  * apuntada en la libreta. Una movida a otro dia de la misma semana cuenta
- * en el dia al que fue (se marca con la clave de su dia original).
+ * en el dia al que fue (se marca con la clave de su dia original). Los dias
+ * marcados en pausa/festivo no se exigen (salvo si al final la hiciste).
  * @returns {null | { hechas:number, de:number, dias:{iso:string,dow:string,hecha:boolean,pasada:boolean}[] }}
  */
-export function carrerasSemana({ semana, checked, gps, ritmoReal, movidas, hoyIso }) {
+export function carrerasSemana({ semana, checked, gps, ritmoReal, movidas, pausedRanges, hoyIso }) {
   if (!semana) return null;
   const ch = checked || {}, g = gps || {}, rr = ritmoReal || {}, m = movidas || {};
   const hecha = (iso) => !!ch[iso] || !!(g[iso] && g[iso].m > 0) || !!String(rr[iso] || "").trim();
@@ -58,6 +60,7 @@ export function carrerasSemana({ semana, checked, gps, ritmoReal, movidas, hoyIs
       const dow = destino === d.isoDate ? d.dow : DOW[new Date(destino + "T12:00:00Z").getUTCDay()];
       return { iso: destino, clave: d.isoDate, dow, hecha: hecha(d.isoDate), pasada: destino < hoyIso };
     })
+    .filter(d => d.hecha || !pausaDeDia(pausedRanges, d.iso))
     .sort((a, b) => (a.iso < b.iso ? -1 : 1));
   return { hechas: dias.filter(d => d.hecha).length, de: dias.length, dias };
 }

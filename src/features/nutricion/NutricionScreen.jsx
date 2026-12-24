@@ -5,7 +5,7 @@ import { A, C } from "@/design/tokens";
 import { leerComidas, leerMicros, leerTotalDelDia, macrosApunte, mensajeCargar, mensajeDelDia, sumaDelDia } from "@/domain/nutricion/pegar-ia";
 import { ORDEN_MICROS, REFERENCIAS, avisosMicros, estadoMicro, perfilDia, perfilSemana } from "@/domain/nutricion/micros";
 import { cargarHabituales, recomendar } from "@/domain/nutricion/recomendar";
-import { BASICOS_PILOTO, MOMENTOS, anclasHoy, claveBasico, momentoActual, opcionesPara } from "@/domain/nutricion/piloto";
+import { BASICOS_PILOTO, MOMENTOS, agregarOpcionPiloto, anclasHoy, claveBasico, momentoActual, opcionesPara, quitarOpcionPiloto } from "@/domain/nutricion/piloto";
 import { ScreenHeader } from "@/features/ui/headers";
 import { Anillo, Boton, Check, Chevron, Icono, IconoCaja, Seccion, Segmentado, Tarjeta } from "@/features/ui/aire";
 
@@ -383,10 +383,13 @@ function Micros({ apuntes, semanaApuntes, esHoy }) {
   );
 }
 
-function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarcada, lunesIso }) {
+function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarcada, lunesIso, pilotoOpciones, setPilotoOpciones }) {
   const [momentoId, setMomentoId] = useState(() => momentoActual(new Date().getHours()).id);
   const [verBasicos, setVerBasicos] = useState(false);
-  const opciones = opcionesPara(momentoId);
+  const [editando, setEditando] = useState(false);
+  const [nuevoNombre, setNuevoNombre] = useState("");
+  const [nuevaProt, setNuevaProt] = useState("");
+  const opciones = opcionesPara(momentoId, pilotoOpciones);
   const anclas = anclasHoy(apuntes);
   const marcados = BASICOS_PILOTO.filter(b => compraMarcada[claveBasico(lunesIso, b.id)]).length;
   const alternarBasico = (id) => {
@@ -394,18 +397,32 @@ function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarca
     const k = claveBasico(lunesIso, id);
     setCompraMarcada(p => ({ ...p, [k]: !p[k] }));
   };
+  const guardarNueva = () => {
+    if (!nuevoNombre.trim() || !setPilotoOpciones) return;
+    setPilotoOpciones(p => agregarOpcionPiloto(p, momentoId, { nombre: nuevoNombre, prot: nuevaProt }));
+    setNuevoNombre("");
+    setNuevaProt("");
+  };
   return (
     <>
       <Tarjeta data-piloto-automatico style={{ padding: "16px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>Anclas de proteína</div>
-          <div style={{
-            fontSize: 14, fontWeight: 800, fontVariantNumeric: "tabular-nums",
-            color: anclas.cumplido ? A.verde : A.azul,
-            background: anclas.cumplido ? A.fondo.verde : A.fondo.azul,
-            padding: "4px 10px", borderRadius: 999,
-          }}>
-            {anclas.hechas}/{anclas.objetivo}{anclas.cumplido ? " ✓" : ""}
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{
+              fontSize: 14, fontWeight: 800, fontVariantNumeric: "tabular-nums",
+              color: anclas.cumplido ? A.verde : A.azul,
+              background: anclas.cumplido ? A.fondo.verde : A.fondo.azul,
+              padding: "4px 10px", borderRadius: 999,
+            }}>
+              {anclas.hechas}/{anclas.objetivo}{anclas.cumplido ? " ✓" : ""}
+            </div>
+            {setPilotoOpciones && (
+              <button className="btn" data-editar-piloto onClick={() => setEditando(!editando)}
+                style={{ fontSize: 14, fontWeight: 600, color: A.azul, minHeight: 32 }}>
+                {editando ? "Hecho" : "Editar"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -417,7 +434,22 @@ function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarca
         />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {opciones.map(op => (
+          {opciones.map(op => editando ? (
+            <div key={op.id} style={{
+              display: "flex", alignItems: "center", gap: 10,
+              background: C.surfaceMuted, borderRadius: 14, padding: "10px 12px", minHeight: 50,
+            }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{op.nombre}</div>
+                <div style={{ fontSize: 12.5, color: C.textDim }}>{op.prot} g proteína</div>
+              </div>
+              <button className="btn" aria-label={"Quitar " + op.nombre}
+                onClick={() => setPilotoOpciones(p => quitarOpcionPiloto(p, momentoId, op.id))}
+                style={{ color: A.rojo, minWidth: 34, minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icono nombre="mas" tam={19} style={{ transform: "rotate(45deg)" }} />
+              </button>
+            </div>
+          ) : (
             <button key={op.id} className="btn" data-opcion-piloto={op.id}
               onClick={() => apuntar({ nombre: op.nombre, kcal: op.kcal, prot: op.prot, hc: op.hc, grasa: op.grasa, desde: "piloto" })}
               style={{
@@ -432,6 +464,32 @@ function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarca
             </button>
           ))}
         </div>
+
+        {editando && setPilotoOpciones && (
+          <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid " + C.divider }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <input value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter") guardarNueva(); }}
+                placeholder="Añadir plato"
+                style={{ ...campo, flex: 1, minWidth: 0 }} />
+              <input inputMode="numeric" value={nuevaProt} onChange={e => setNuevaProt(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={e => { if (e.key === "Enter") guardarNueva(); }}
+                placeholder="g P" aria-label="Proteína en gramos"
+                style={{ ...campo, width: 58, textAlign: "center", padding: "11px 6px" }} />
+              <button className="btn" aria-label="Añadir opción" onClick={guardarNueva}
+                style={{ width: 38, height: 38, borderRadius: 19, background: nuevoNombre.trim() ? A.azul : "#C7C7CC", color: "#fff",
+                         display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <Icono nombre="mas" tam={18} grosor={2.4} />
+              </button>
+            </div>
+            {pilotoOpciones && (
+              <button className="btn" onClick={() => setPilotoOpciones(null)}
+                style={{ marginTop: 8, fontSize: 13, fontWeight: 600, color: C.textDim, minHeight: 32 }}>
+                Restaurar opciones iniciales
+              </button>
+            )}
+          </div>
+        )}
       </Tarjeta>
 
       <Tarjeta data-basicos-piloto style={{ padding: 0, marginTop: 10, overflow: "hidden" }}>
@@ -465,7 +523,7 @@ function PilotoAutomatico({ apuntes, apuntar, compraMarcada = {}, setCompraMarca
   );
 }
 
-export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, modoFacil = false, setModoFacil, compraMarcada = {}, setCompraMarcada, lunesIso = "", motor }) {
+export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], apuntar, quitar, habituales = [], setHabituales, semana, semanaApuntes = [], medidas = [], irAProgreso, modoFacil = false, setModoFacil, pilotoOpciones = null, setPilotoOpciones, compraMarcada = {}, setCompraMarcada, lunesIso = "", motor }) {
   const [panel, setPanel] = useState(null); // null | "mias" | "ia"
   const [verIdeas, setVerIdeas] = useState(false);
   const m = comida && comida.macros;
@@ -509,6 +567,7 @@ export function NutricionScreen({ comida, esHoy, cuadre = null, apuntes = [], ap
 
       {modoFacil ? (
         <PilotoAutomatico apuntes={apuntes} apuntar={apuntarNuevo}
+          pilotoOpciones={pilotoOpciones} setPilotoOpciones={setPilotoOpciones}
           compraMarcada={compraMarcada} setCompraMarcada={setCompraMarcada} lunesIso={lunesIso} />
       ) : m && (
         <Tarjeta data-hoy-comida style={{ padding: "18px 16px" }}>

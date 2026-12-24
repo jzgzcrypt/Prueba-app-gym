@@ -313,7 +313,7 @@ export function HoyScreen(props) {
     if (id === "peso") return <PesoFila valor={props.pesoDia} guardar={(kg) => props.guardarPeso(kg, dayKey)} noHoy={() => { marcarNo("peso", true); cerrar(); }} />;
     if (props.comidaFacil && props.apuntarComida) {
       const mom = momentoActual(new Date().getHours());
-      const ops = opcionesPara(mom.id);
+      const ops = opcionesPara(mom.id, props.pilotoOpciones);
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {ops.map(op => (
@@ -379,7 +379,7 @@ export function HoyScreen(props) {
       <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
         {/* El numero que manda: si esta semana salen las 3, vas en camino. */}
         <CarrerasSemana hoyIso={hoyIso} c={carrerasSemana({ semana: { days: FLAT_DAYS.filter(d => d.weekIdx === day.weekIdx) },
-          checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, hoyIso })} />
+          checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, pausedRanges: props.pausedRanges, hoyIso })} />
         {isToday && <TarjetaCalendario modo="hoy" horasCarrera={props.horasCarrera} setHorasCarrera={props.setHorasCarrera} />}
         {pausaHoy && (
           <div data-dia-pausa style={{ ...CARD, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10 }}>
@@ -414,7 +414,7 @@ export function HoyScreen(props) {
         {preguntaSentir && (
           <SentirSemana onGuardar={(v) => props.setSemanaSentir(p => ({ ...p, [lunesPregunta]: v }))}
             carreras={carrerasSemana({ semana: { days: FLAT_DAYS.filter(d => lunesDe(d.isoDate) === lunesPregunta) },
-              checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, hoyIso })} />
+              checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, pausedRanges: props.pausedRanges, hoyIso })} />
         )}
 
         <button className="btn" data-todo-hoy onClick={() => setVerTodo(!verTodo)}

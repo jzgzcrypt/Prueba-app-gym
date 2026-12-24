@@ -48,9 +48,39 @@ export function momentoActual(hora) {
   return MOMENTOS[3];
 }
 
-/** Opciones de piloto automatico para un momento. */
-export function opcionesPara(momentoId) {
-  return OPCIONES_PILOTO[momentoId] || OPCIONES_PILOTO.cena;
+/** Opciones de piloto automatico para un momento (con soporte de ediciones propias). */
+export function opcionesPara(momentoId, personalizadas) {
+  const key = OPCIONES_PILOTO[momentoId] ? momentoId : "cena";
+  if (personalizadas && Array.isArray(personalizadas[key])) return personalizadas[key];
+  return OPCIONES_PILOTO[key];
+}
+
+/** Añade una opcion propia a un momento del piloto automatico. */
+export function agregarOpcionPiloto(personalizadas, momentoId, { nombre, prot, kcal } = {}) {
+  const limpio = String(nombre || "").trim();
+  if (!limpio) return personalizadas || null;
+  const key = OPCIONES_PILOTO[momentoId] ? momentoId : "cena";
+  const actual = opcionesPara(key, personalizadas);
+  const p = Number(prot);
+  const protFinal = Number.isFinite(p) && p > 0 ? Math.round(p) : 28;
+  const k = Number(kcal);
+  const kcalFinal = Number.isFinite(k) && k > 0 ? Math.round(k) : 400;
+  const nueva = {
+    id: "p-" + key.slice(0, 3) + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    nombre: limpio,
+    kcal: kcalFinal,
+    prot: protFinal,
+    hc: 30,
+    grasa: 14,
+  };
+  return { ...(personalizadas || {}), [key]: [...actual, nueva] };
+}
+
+/** Quita una opcion de un momento del piloto automatico. */
+export function quitarOpcionPiloto(personalizadas, momentoId, id) {
+  const key = OPCIONES_PILOTO[momentoId] ? momentoId : "cena";
+  const actual = opcionesPara(key, personalizadas);
+  return { ...(personalizadas || {}), [key]: actual.filter(o => o.id !== id) };
 }
 
 /**

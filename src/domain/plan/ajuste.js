@@ -26,6 +26,8 @@
  * Puro: sin React, se prueba sin navegador.
  */
 
+import { pausaDeDia } from "./pausa.js";
+
 const DIA = 86400000;
 const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / DIA);
 const masDias = (iso, n) => new Date(new Date(iso + "T12:00:00").getTime() + n * DIA).toISOString().slice(0, 10);
@@ -46,7 +48,7 @@ const minutos = (txt) => { const m = /(\d+)\s*min/.exec(String(txt || "")); retu
  * @returns {{ paro:number, vuelta:Object<string,{n:number,de:number,factor:number,sinSeries:boolean,paro:number}>,
  *             constancia:null|{hechas:number,de:number}, suavizar:Object<string,"series"|"tirada"> }}
  */
-export function estadoCarga({ dias, checked, gps, ritmoReal, movidas, hoyIso }) {
+export function estadoCarga({ dias, checked, gps, ritmoReal, movidas, pausedRanges, hoyIso }) {
   const mov = movidas || {};
   const ch = checked || {}, g = gps || {}, rr = ritmoReal || {};
   const hecha = (d) => !!ch[d.isoDate] || !!(g[d.isoDate] && g[d.isoDate].m > 0) || !!String(rr[d.isoDate] || "").trim();
@@ -102,8 +104,8 @@ export function estadoCarga({ dias, checked, gps, ritmoReal, movidas, hoyIso }) 
   const vueltaPorDelante = Object.keys(vuelta).some(iso => iso >= hoyIso);
   if (!vueltaPorDelante) {
     const desde = masDias(hoyIso, -14);
-    // Lo movido, cedido o dejado pasar a proposito no cuenta como fallo.
-    const tocaban = carreras.filter(d => d.isoDate >= desde && d.isoDate < hoyIso && !d.vispera && (!mov[d.isoDate] || hecha(d)));
+    // Lo movido, cedido, pausado o dejado pasar a proposito no cuenta como fallo.
+    const tocaban = carreras.filter(d => d.isoDate >= desde && d.isoDate < hoyIso && !d.vispera && ((!mov[d.isoDate] && !pausaDeDia(pausedRanges, d.isoDate)) || hecha(d)));
     const hechasRec = tocaban.filter(hecha).length;
     if (tocaban.length >= 3 && hechasRec / tocaban.length < 0.5) {
       constancia = { hechas: hechasRec, de: tocaban.length };

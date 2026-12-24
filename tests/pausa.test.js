@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { alternarPausaDia, aplicarPausaSemana, pausaDeDia, quitarPausaDia } from "../src/domain/plan/pausa.js";
+import { carrerasSemana } from "../src/domain/progreso/parte.js";
 
 test("pausaDeDia devuelve la etiqueta limpia o null", () => {
   assert.equal(pausaDeDia([], "2026-12-24"), null);
@@ -34,4 +35,22 @@ test("aplicarPausaSemana reemplaza solo la semana editada y conserva las demas",
 
   const trasLimpiar = aplicarPausaSemana(trasEditar, semana, [], "Festivo");
   assert.deepEqual(trasLimpiar, [{ days: ["2026-12-15"], label: "Viaje" }]);
+});
+
+test("carrerasSemana descuenta los dias en pausa salvo si se hicieron", () => {
+  const semana = {
+    days: [
+      { isoDate: "2026-12-22", dow: "Martes", tipo: "run" },
+      { isoDate: "2026-12-24", dow: "Jueves", tipo: "run" },
+      { isoDate: "2026-12-27", dow: "Domingo", tipo: "test" },
+    ],
+  };
+  const pausedRanges = [{ days: ["2026-12-24"], label: "Festivo" }];
+  const c = carrerasSemana({ semana, checked: {}, pausedRanges, hoyIso: "2026-12-24" });
+  assert.equal(c.de, 2);
+  assert.equal(c.hechas, 0);
+
+  const cHecha = carrerasSemana({ semana, checked: { "2026-12-24": true }, pausedRanges, hoyIso: "2026-12-24" });
+  assert.equal(cHecha.de, 3);
+  assert.equal(cHecha.hechas, 1);
 });

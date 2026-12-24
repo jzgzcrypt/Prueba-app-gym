@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BASICOS_PILOTO, MOMENTOS, OBJETIVO_ANCLAS, anclasHoy, claveBasico, momentoActual, opcionesPara } from "../src/domain/nutricion/piloto.js";
+import { BASICOS_PILOTO, MOMENTOS, OBJETIVO_ANCLAS, agregarOpcionPiloto, anclasHoy, claveBasico, momentoActual, opcionesPara, quitarOpcionPiloto } from "../src/domain/nutricion/piloto.js";
 
 test("momentoActual elige el momento correcto segun la hora", () => {
   assert.equal(momentoActual(8).id, "desayuno");
@@ -37,4 +37,17 @@ test("BASICOS_PILOTO tiene claves unicas y claveBasico incluye el lunes de la se
   const ids = new Set(BASICOS_PILOTO.map(b => b.id));
   assert.equal(ids.size, BASICOS_PILOTO.length);
   assert.equal(claveBasico("2026-12-21", "huevos"), "2026-12-21:piloto-huevos");
+});
+
+test("agregarOpcionPiloto y quitarOpcionPiloto personalizan un momento sin tocar los demas", () => {
+  const baseCena = opcionesPara("cena");
+  let pers = agregarOpcionPiloto(null, "cena", { nombre: "Merluza + ensalada", prot: "35" });
+  const trasAdd = opcionesPara("cena", pers);
+  assert.equal(trasAdd.length, baseCena.length + 1);
+  assert.equal(trasAdd.at(-1).nombre, "Merluza + ensalada");
+  assert.equal(trasAdd.at(-1).prot, 35);
+  assert.equal(opcionesPara("desayuno", pers).length, opcionesPara("desayuno").length);
+
+  pers = quitarOpcionPiloto(pers, "cena", trasAdd.at(-1).id);
+  assert.equal(opcionesPara("cena", pers).length, baseCena.length);
 });

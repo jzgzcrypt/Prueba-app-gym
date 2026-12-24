@@ -22,16 +22,18 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 ## [Sin publicar]
 
 ### Añadido
+- **Modo fácil editable en Comida.** Desde «Editar» en Comida → Fácil puedes añadir o quitar tus propios platos por momento del día (y restaurar los iniciales), reflejándose también en HOY.
 - **Versión mínima en días difíciles («No hoy / moverla»).** Antes de recolocar o dejar pasar una sesión de hoy, la app ofrece cuatro salidas de 10–15 min adaptadas al día y al bloqueo real: *Sin energía*, *15 min*, *Molestia* y *En casa*. Al pulsar «Hecha · cuenta el día», se marca la sesión y se deja constancia en sensaciones, sin culpa ni romper el hábito.
 - **Modo fácil (piloto automático) en Comida y HOY.** Un selector `Normal / Fácil` arriba en Comida oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`), 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena) y una lista semanal «Básicos en casa» (tachable con `compraMarcada`). Cuando está activo, la fila Comida de HOY enseña las anclas y deja apuntar directamente con un toque sin cambiar de pantalla. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
 - **Registrar actividad no planificada** (una pachanga, una caminata, bici, pádel o cualquier actividad suelta). En HOY → Más → «Actividad extra», con botones de un toque y entrada rápida de nombre, duración e intensidad; se ve también en Semana y se borra al vaciar el día.
 
 ### Datos
+- Campo nuevo opcional `pilotoOpciones` (`{ desayuno, comida, merienda, cena }` o `null`). Se guarda, se exporta y se importa. Sin migración: si no está, usa las opciones iniciales.
 - Campo nuevo opcional `comidaFacil` (booleano). Se guarda, se exporta y se importa. Sin migración: si no está, vale `false`.
 - Campo nuevo opcional `actividadesExtra` (`{ dayKey: [{ id, nombre, min, intensidad }] }`). Se guarda, se exporta y se importa. Sin migración: si no está, vale `{}`.
 
 ### Arreglado
-- **Pausas y días festivos ahora se entienden y se pueden quitar.** En Semana → Pausa puedes elegir motivo (*Festivo*, *Viaje*, *Baja*, *Descanso*), ver los días ya pausados y desmarcarlos para quitar la pausa. Los días pausados ya no salen tachados ni con la ✕ de fallo: muestran su etiqueta. En HOY aparece el aviso con «Quitar pausa», y el día siguiente ya no pregunta «Ayer faltó…» si ayer fue festivo o pausa.
+- **Pausas y días festivos ahora se entienden, se pueden quitar y no penalizan.** En Semana → Pausa puedes elegir motivo (*Festivo*, *Viaje*, *Baja*, *Descanso*), ver los días ya pausados y desmarcarlos para quitar la pausa; en HOY también puedes marcar festivo en 1 toque. Los días pausados ya no salen con ✕ de fallo, no cuentan como carreras pendientes en `Carreras X/3` ni penalizan en la constancia, y al día siguiente no preguntan «Ayer faltó…».
 - **Semana: la barra de semanas abre en la semana activa.** Antes arrancaba desplazada a la izquierda (`S1`–`S2`) y había que hacer scroll para ver la semana en curso.
 - **La copia no descargaba nada en algunos móviles.** Ahora prueba a compartir como .json; si el móvil no lo deja (Chrome en Android), como .txt; y si no, la descarga. La descarga ya no se cancela antes de empezar. Nuevo botón «Copiar», que deja la copia en el portapapeles para pegarla en un chat, y un aviso que dice qué ha pasado. Importar acepta .json y .txt.
 
