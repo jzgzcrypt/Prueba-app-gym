@@ -28,6 +28,7 @@ import { destinoDe, llegadasA } from "@/lib/estado/mover-sesion";
 import { dejarPasar, deshacer, diaHablado, esClave, nombreDe, pendienteDeRecolocar, proponerHueco } from "@/domain/plan/reprogramar";
 import { Recolocar, TraerCarrera } from "@/features/hoy/Recolocar";
 import { DiaDificil } from "@/features/hoy/DiaDificil";
+import { ApeteceEntrenar } from "@/features/hoy/ApeteceEntrenar";
 import { FinPrueba, SentirSemana } from "@/features/hoy/AhoraYAvance";
 import { ListaHoy } from "@/features/hoy/ListaHoy";
 import { CarrerasSemana } from "@/features/ui/CarrerasSemana";
@@ -388,7 +389,7 @@ export function HoyScreen(props) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
         {/* El numero que manda: si esta semana salen las 3, vas en camino. */}
-        <CarrerasSemana hoyIso={hoyIso} c={carrerasSemana({ semana: { days: FLAT_DAYS.filter(d => d.weekIdx === day.weekIdx) },
+        <CarrerasSemana hoyIso={hoyIso} c={carrerasSemana({ semana: { days: diasPlan.filter(d => d.weekIdx === day.weekIdx) },
           checked, gps: props.gps, ritmoReal: props.ritmoReal, movidas: props.postponed, pausedRanges: props.pausedRanges, hoyIso })} />
         {isToday && <TarjetaCalendario modo="hoy" horasCarrera={props.horasCarrera} setHorasCarrera={props.setHorasCarrera} />}
         {pausaHoy && (
@@ -407,7 +408,7 @@ export function HoyScreen(props) {
         )}
         {isToday && (() => {
           const falta = pendienteDeRecolocar({ dias: diasPlan, movidas: props.postponed, checked, hoyIso });
-          if (!falta || pausaDeDia(props.pausedRanges, falta.isoDate)) return null;
+          if (!falta || falta.mantenimiento || pausaDeDia(props.pausedRanges, falta.isoDate)) return null;
           return <Recolocar dias={diasPlan} key={falta.isoDate} dia={falta} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} ayer
             onHecha={esClave(falta) ? null : () => toggleCheck(claveDia(falta))} />;
         })()}
@@ -417,8 +418,29 @@ export function HoyScreen(props) {
         )}
 
         <ListaHoy key={dayKey} filas={filasLista} onCirculo={circulo} detalle={detalleFila} />
-        {isToday && day.tipo === "libre" && !llegadaPend && !movidaA && (
-          <TraerCarrera dias={diasPlan} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} hoyEsTenis={false} />
+        {isToday && day.tipo === "libre" && !llegadaPend && !movidaA && !pausaHoy && (
+          day.mantenimiento ? (
+            !checked[dayKey] && (
+              <ApeteceEntrenar
+                day={day}
+                dias={diasPlan}
+                checked={checked}
+                gps={props.gps}
+                ritmoReal={props.ritmoReal}
+                workoutWeights={props.workoutWeights}
+                painLog={props.painLog}
+                onEmpezar={(prop) => props.onStartCustomWorkout && props.onStartCustomWorkout(prop)}
+                onHecha={(prop) => {
+                  if (!checked[dayKey]) toggleCheck(dayKey);
+                  if (props.setSensaciones) {
+                    props.setSensaciones(p => Object.assign({}, p, { [dayKey]: p[dayKey] ? p[dayKey] + " · " + prop.titulo : prop.titulo }));
+                  }
+                }}
+              />
+            )
+          ) : (
+            <TraerCarrera dias={diasPlan} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} hoyEsTenis={false} />
+          )
         )}
 
         {preguntaSentir && (

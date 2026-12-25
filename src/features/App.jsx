@@ -27,6 +27,7 @@ import { informeMensual, informePendiente } from "@/domain/progreso/informe";
 import { InformeScreen } from "@/features/informe/InformeScreen";
 import { ritmoDelDia } from "@/domain/running/adaptar";
 import { diaAjustado, estadoCarga } from "@/domain/plan/ajuste";
+import { diaEnMantenimiento } from "@/domain/plan/mantenimiento";
 import { ritmoEsperado } from "@/domain/running/esperado";
 import { textoParaLibreta } from "@/domain/running/gps";
 import { ajustePorPeso, objetivosConAjuste, tendenciaPeso } from "@/domain/nutricion/adaptativo";
@@ -324,7 +325,7 @@ export default function App() {
   // Y otra capa: lo que de verdad has corrido (paron, constancia) ajusta lo que toca.
   const carga = estadoCarga({ dias: FLAT_DAYS, checked, gps, ritmoReal, movidas: postponed, pausedRanges, hoyIso: todayLocalIso() });
   // fechaReal: el dia en que de verdad cae (una sesion movida se ajusta por ahi).
-  const capas = (d, fechaReal) => d && diaAjustado(diaEnPrueba(d, prueba), carga, fechaReal);
+  const capas = (d, fechaReal) => d && diaEnMantenimiento(diaAjustado(diaEnPrueba(d, prueba), carga, fechaReal));
   const currentDay = capas(FLAT_DAYS[flatIdx] || FLAT_DAYS[todayIdx] || FLAT_DAYS[0]);
   const isToday = flatIdx === todayIdx;
   const dayKey = claveDia(currentDay);
@@ -521,9 +522,11 @@ export default function App() {
 
   if (activeWorkout) {
     // El entreno usa el mismo dia que ve HOY: con la prueba de 2 semanas, el
-    // ajuste por paron y, si se movio, el dia al que se movio.
-    const destinoW = postponed[activeWorkout];
-    const wDay = capas(FLAT_DAYS.find(d => claveDia(d) === activeWorkout), /^\d{4}-/.test(destinoW || "") ? destinoW : undefined);
+    // ajuste por paron, mantenimiento y, si se movio, el dia al que se movio.
+    const activeKey = typeof activeWorkout === "string" ? activeWorkout : activeWorkout.key;
+    const customWDay = typeof activeWorkout === "object" ? activeWorkout.day : null;
+    const destinoW = postponed[activeKey];
+    const wDay = customWDay || capas(FLAT_DAYS.find(d => claveDia(d) === activeKey), /^\d{4}-/.test(destinoW || "") ? destinoW : undefined);
     if (!wDay) { queueMicrotask(() => setActiveWorkout(null)); return null; }
     const wMov = getMovilidadDelDia(wDay);
     /** Guarda lo que midio el GPS en este dia. false si no hay nada que guardar. */
@@ -534,61 +537,61 @@ export default function App() {
       const obj = aj ? aj.ritmo : (wDay.ritmo || null);
       const ruta = simplificar(res.traza);
       const huecos = Math.round(res.huecos || 0);
-      setGps(p => sinRutasDeMas(Object.assign({}, p, { [activeWorkout]: { m: Math.round(res.total.m), seg: Math.round(res.total.seg), series, obj, ruta, huecos,
+      setGps(p => sinRutasDeMas(Object.assign({}, p, { [activeKey]: { m: Math.round(res.total.m), seg: Math.round(res.total.seg), series, obj, ruta, huecos,
         ...(res.cadencia ? { cadencia: res.cadencia } : {}) } })));
       // La traza entera de la ultima salida, aparte (no va en la copia de
       // seguridad): para exportar el "GPX completo" y compararlo con Strava.
-      try { window.localStorage.setItem("programa7k:ultima-traza", JSON.stringify({ dia: activeWorkout, ruta: sinSimplificar(res.traza) })); }
+      try { window.localStorage.setItem("programa7k:ultima-traza", JSON.stringify({ dia: activeKey, ruta: sinSimplificar(res.traza) })); }
       catch { /* sin sitio: solo se pierde la comparacion */ }
       return true;
     };
 
 
     return (
-      <WorkoutMode day={wDay} mov={wMov} progress={workoutProgress[activeWorkout] || {}}
-        onUpdateProgress={(ei, sd) => setWorkoutProgress(p => Object.assign({}, p, { [activeWorkout]: Object.assign({}, p[activeWorkout]||{}, { [ei]: sd }) }))}
+      <WorkoutMode day={wDay} mov={wMov} progress={workoutProgress[activeKey] || {}}
+        onUpdateProgress={(ei, sd) => setWorkoutProgress(p => Object.assign({}, p, { [activeKey]: Object.assign({}, p[activeKey]||{}, { [ei]: sd }) }))}
         onFinish={(res) => {
-          setChecked(p => Object.assign({}, p, { [activeWorkout]: true }));
+          setChecked(p => Object.assign({}, p, { [activeKey]: true }));
           // Lo del GPS se apunta solo, salvo que ya hubiera algo escrito a mano.
           // Un dia de prueba convertido en suave: lo apuntado lo dice, para que no cuente como prueba.
           const exPrueba = !wDay.prueba && !wDay.intervalos && wDay.original && (wDay.original.prueba || wDay.original.intervalos);
           if (guardarGps(res)) {
             const texto = textoParaLibreta({ day: wDay, ...res });
-            if (texto && !(ritmoReal[activeWorkout] || "").trim()) guardarRitmo(activeWorkout, exPrueba ? texto + " (suave)" : texto);
-          } else if (res && res.crono >= 60 && !wDay.prueba && !(ritmoReal[activeWorkout] || "").trim()) {
+            if (texto && !(ritmoReal[activeKey] || "").trim()) guardarRitmo(activeKey, exPrueba ? texto + " (suave)" : texto);
+          } else if (res && res.crono >= 60 && !wDay.prueba && !(ritmoReal[activeKey] || "").trim()) {
             // Sin GPS: el tiempo del cronometro, que es lo que si se sabe.
-            guardarRitmo(activeWorkout, Math.round(res.crono / 60) + " min");
+            guardarRitmo(activeKey, Math.round(res.crono / 60) + " min");
           }
-          setCierre(activeWorkout); setActiveWorkout(null);
+          setCierre(activeKey); setActiveWorkout(null);
         }}
         // SALIR a mitad de carrera no tira lo corrido: la ruta y los km se
         // guardan (sin dar la sesion por hecha).
         onExit={(res) => { guardarGps(res); setActiveWorkout(null); }}
-        weights={workoutWeights[activeWorkout] || {}}
+        weights={workoutWeights[activeKey] || {}}
         onUpdateWeight={(ei, si, val) => {
-          const prevVal = (workoutWeights[activeWorkout] || {})[ei] ? (workoutWeights[activeWorkout][ei][si] || "") : "";
+          const prevVal = (workoutWeights[activeKey] || {})[ei] ? (workoutWeights[activeKey][ei][si] || "") : "";
           setWorkoutWeights(p => {
-            const dayW = Object.assign({}, p[activeWorkout] || {});
+            const dayW = Object.assign({}, p[activeKey] || {});
             const exW = Object.assign({}, dayW[ei] || {});
             exW[si] = val;
             dayW[ei] = exW;
-            return Object.assign({}, p, { [activeWorkout]: dayW });
+            return Object.assign({}, p, { [activeKey]: dayW });
           });
           if (prevVal && prevVal !== val) {
             pushUndo("Peso cambiado (" + prevVal + "→" + val + ")", () => setWorkoutWeights(p => {
-              const dayW = Object.assign({}, p[activeWorkout] || {});
+              const dayW = Object.assign({}, p[activeKey] || {});
               const exW = Object.assign({}, dayW[ei] || {});
               exW[si] = prevVal;
               dayW[ei] = exW;
-              return Object.assign({}, p, { [activeWorkout]: dayW });
+              return Object.assign({}, p, { [activeKey]: dayW });
             }));
           }
         }}
-        reps={workoutReps[activeWorkout] || {}}
+        reps={workoutReps[activeKey] || {}}
         onUpdateReps={(ei, si, val) => setWorkoutReps(p => {
-          const dayR = Object.assign({}, p[activeWorkout] || {});
+          const dayR = Object.assign({}, p[activeKey] || {});
           dayR[ei] = Object.assign({}, dayR[ei] || {}, { [si]: val });
-          return Object.assign({}, p, { [activeWorkout]: dayR });
+          return Object.assign({}, p, { [activeKey]: dayR });
         })}
         ultimaVez={(nombre) => ultimaVez(nombre, wDay.isoDate, FLAT_DAYS, workoutWeights, workoutReps)}
         ritmoSeries={ritmoDelDia(wDay, FLAT_DAYS, ritmoReal)}
@@ -688,7 +691,10 @@ export default function App() {
             comidaFacil={comidaFacil} pilotoOpciones={pilotoOpciones} apuntesDia={comidasLog[dayKey] || []}
             apuntarComida={(ap) => setComidasLog(p => Object.assign({}, p, { [dayKey]: [...(p[dayKey] || []), { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...ap }] }))}
             comidaApuntada={(comidasLog[todayLocalIso()] || []).length > 0}
-            onStartWorkoutDe={(k) => setActiveWorkout(k)} capas={capas}
+            workoutWeights={workoutWeights}
+            onStartWorkoutDe={(k) => setActiveWorkout(k)}
+            onStartCustomWorkout={(dayObj) => setActiveWorkout({ key: claveDia(dayObj), day: dayObj })}
+            capas={capas}
             />
         )}
 

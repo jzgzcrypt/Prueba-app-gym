@@ -22,6 +22,7 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 ## [Sin publicar]
 
 ### Añadido
+- **Modo mantenimiento limpio hasta el 4 de enero (salvo tenis) + «Hoy me apetece entrenar».** Del 25 de diciembre al 3 de enero el plan queda limpio (sin pruebas ni exigencias, conservando el tenis del lunes). Si algún día te apetece entrenar, «Hoy me apetece entrenar» en HOY analiza tu última carrera, última fuerza (empuje/tirón) y molestias recientes, te deja afinar con 1 toque si hay duda (`Correr`/`Pesas`, `15m`/`30m`/`45m`, molestias) y te propone la sesión exacta para empezarla o marcarla al instante.
 - **Mapa 2027 (Mandala Chart) en Progreso.** Cuadrícula 3×3 colapsable con tu objetivo central, el veredicto del coach y las 4 claves (`Cardio · 7K`, `Físico · Hombro`, `Panza · Comida`, `Cuello · Salud`) coloreadas según los datos reales («Vas bien» / «Ojo»); al tocar una clave se abre su bloque 3×3 con las 8 acciones que dependen de ti.
 - **Modo fácil editable en Comida.** Desde «Editar» en Comida → Fácil puedes añadir o quitar tus propios platos por momento del día (y restaurar los iniciales), reflejándose también en HOY.
 - **Versión mínima en días difíciles («No hoy / moverla»).** Antes de recolocar o dejar pasar una sesión de hoy, la app ofrece cuatro salidas de 10–15 min adaptadas al día y al bloqueo real: *Sin energía*, *15 min*, *Molestia* y *En casa*. Al pulsar «Hecha · cuenta el día», se marca la sesión y se deja constancia en sensaciones, sin culpa ni romper el hábito.
