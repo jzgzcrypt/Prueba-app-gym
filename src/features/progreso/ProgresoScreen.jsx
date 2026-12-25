@@ -14,6 +14,7 @@ import { A, C, CARD, CAT } from "@/design/tokens";
 import { ScreenHeader } from "@/features/ui/headers";
 import { Boton, Chevron, Fila, IconoCaja, Pastilla, Tarjeta } from "@/features/ui/aire";
 import { QuickFieldInput, SimpleLineChart } from "@/features/ui/charts";
+import { MandalaChart } from "@/features/progreso/MandalaChart";
 export function ProgresoScreen({ medidas, setMedidas, ritmoReal, weeks, checked, workoutWeights, workoutReps, onVerInforme, cuelloChecks, painLog, gps, pesosDiarios, avanzo, onAbrir }) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ peso: "", cintura: "", anchoHombro: "", cadera: "", hombro: "", cadenaPosterior: "", columna: "", caderaMov: "", foto: null });
@@ -169,6 +170,7 @@ export function ProgresoScreen({ medidas, setMedidas, ritmoReal, weeks, checked,
           y la constancia. Las carreras de la semana viven en HOY. */}
       <TuObjetivo />
       {avanzo && <div style={{ marginBottom: 12 }}>{avanzo}</div>}
+      <MandalaChart parte={parte} />
       <ProximaPrueba ritmoReal={ritmoReal} />
       <TuPeso datos={pesoData} onApuntar={() => { setShowForm(false); setQuickField("peso"); }} />
       <Constancia c={parte.constancia} />

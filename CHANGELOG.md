@@ -22,6 +22,7 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 ## [Sin publicar]
 
 ### Añadido
+- **Mapa 2027 (Mandala Chart) en Progreso.** Cuadrícula 3×3 colapsable con tu objetivo central, el veredicto del coach y las 4 claves (`Cardio · 7K`, `Físico · Hombro`, `Panza · Comida`, `Cuello · Salud`) coloreadas según los datos reales («Vas bien» / «Ojo»); al tocar una clave se abre su bloque 3×3 con las 8 acciones que dependen de ti.
 - **Modo fácil editable en Comida.** Desde «Editar» en Comida → Fácil puedes añadir o quitar tus propios platos por momento del día (y restaurar los iniciales), reflejándose también en HOY.
 - **Versión mínima en días difíciles («No hoy / moverla»).** Antes de recolocar o dejar pasar una sesión de hoy, la app ofrece cuatro salidas de 10–15 min adaptadas al día y al bloqueo real: *Sin energía*, *15 min*, *Molestia* y *En casa*. Al pulsar «Hecha · cuenta el día», se marca la sesión y se deja constancia en sensaciones, sin culpa ni romper el hábito.
 - **Modo fácil (piloto automático) en Comida y HOY.** Un selector `Normal / Fácil` arriba en Comida oculta el anillo de kcal, hidratos y grasa, y deja solo una meta (`Anclas de proteína X/2`), 2–3 opciones rápidas para el momento del día (desayuno, comida, merienda o cena) y una lista semanal «Básicos en casa» (tachable con `compraMarcada`). Cuando está activo, la fila Comida de HOY enseña las anclas y deja apuntar directamente con un toque sin cambiar de pantalla. Los apuntes siguen guardándose igual para no romper el motor ni el resumen semanal.
