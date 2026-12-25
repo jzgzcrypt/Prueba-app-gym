@@ -11,7 +11,7 @@
  *   /_next/static cache primero: sus nombres llevan hash, nunca cambian.
  *   Lo demas      la guardada al momento, y se actualiza por detras.
  */
-const CACHE = "sistema7k-v1";
+const CACHE = "sistema7k-v2";
 const ESPERA_RED_MS = 3000;
 
 self.addEventListener("install", (e) => {

@@ -22,13 +22,24 @@ export default function AppCliente() {
   // Solo en produccion: en desarrollo cachearia codigo a medio escribir.
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    let recargando = false;
+    const alCambiar = () => {
+      if (recargando) return;
+      recargando = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", alCambiar);
     navigator.serviceWorker.register("/sw.js")
-      .then(() => navigator.serviceWorker.ready)
+      .then((reg) => {
+        reg.update().catch(() => {});
+        return navigator.serviceWorker.ready;
+      })
       .then((reg) => {
         const urls = performance.getEntriesByType("resource").map((r) => r.name);
         reg.active?.postMessage({ tipo: "guardar", urls });
       })
       .catch(() => { /* sin SW: la app sigue igual, pero necesita red */ });
+    return () => navigator.serviceWorker.removeEventListener("controllerchange", alCambiar);
   }, []);
   return <App />;
 }
