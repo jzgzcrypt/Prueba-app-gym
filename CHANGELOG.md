@@ -33,7 +33,7 @@ Todo cambio que se haga en la app se anota aquí. Sin excepciones.
 - Campo nuevo opcional `actividadesExtra` (`{ dayKey: [{ id, nombre, min, intensidad }] }`). Se guarda, se exporta y se importa. Sin migración: si no está, vale `{}`.
 
 ### Arreglado
-- **Pausas y días festivos ahora se entienden, se pueden quitar y no penalizan.** En Semana → Pausa puedes elegir motivo (*Festivo*, *Viaje*, *Baja*, *Descanso*), ver los días ya pausados y desmarcarlos para quitar la pausa; en HOY también puedes marcar festivo en 1 toque. Los días pausados ya no salen con ✕ de fallo, no cuentan como carreras pendientes en `Carreras X/3` ni penalizan en la constancia, y al día siguiente no preguntan «Ayer faltó…».
+- **Pausas y días festivos ahora se entienden, se pueden quitar y no penalizan.** En Semana → Pausa eliges el motivo (*Festivo*, *Viaje*, *Baja*, *Descanso*) y cada toque en un día activa o quita la pausa al instante (sin botón de guardar); en HOY tienes un botón directo «Festivo» junto a «No hoy / moverla». Los días pausados se atenúan en la barra semanal, no salen con ✕ de fallo, no cuentan como carreras pendientes en `Carreras X/3` ni penalizan en la constancia, y al día siguiente no preguntan «Ayer faltó…».
 - **Semana: la barra de semanas abre en la semana activa.** Antes arrancaba desplazada a la izquierda (`S1`–`S2`) y había que hacer scroll para ver la semana en curso.
 - **La copia no descargaba nada en algunos móviles.** Ahora prueba a compartir como .json; si el móvil no lo deja (Chrome en Android), como .txt; y si no, la descarga. La descarga ya no se cancela antes de empezar. Nuevo botón «Copiar», que deja la copia en el portapapeles para pegarla en un chat, y un aviso que dice qué ha pasado. Importar acepta .json y .txt.
 

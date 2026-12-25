@@ -234,9 +234,19 @@ export function HoyScreen(props) {
             <TraerCarrera dias={diasPlan} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked} hoyEsTenis />
           )}
           {!checked[diaSesion.isoDate] && !noHecha && (
-            <button className="btn" data-no-hoy onClick={() => (esPasado && !llegadaPend ? marcarRepaso("sesion", "no") : setNoHecha(true))} style={enlace}>
-              {esPasado ? "No la hice" : t === "compromiso" ? "Hoy no voy" : "No hoy / moverla"}
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <button className="btn" data-no-hoy onClick={() => (esPasado && !llegadaPend ? marcarRepaso("sesion", "no") : setNoHecha(true))} style={enlace}>
+                {esPasado ? "No la hice" : t === "compromiso" ? "Hoy no voy" : "No hoy / moverla"}
+              </button>
+              {props.setPausedRanges && !llegadaPend && (
+                <button className="btn" data-marcar-festivo-rapido onClick={() => {
+                  props.setPausedRanges(prev => alternarPausaDia(prev, day.isoDate, "Festivo"));
+                  cerrar();
+                }} style={{ ...enlace, color: C.textDim }}>
+                  Festivo
+                </button>
+              )}
+            </div>
           )}
           {noHecha && (llegadaPend || (!movidaA && !checked[dayKey])) && (
             <Recolocar dias={diasPlan} key={"nh" + diaSesion.isoDate} dia={diaSesion} movidas={props.postponed} setMovidas={props.setPostponed} checked={checked}
@@ -373,7 +383,7 @@ export function HoyScreen(props) {
         </div>
       </div>
 
-      <WeekDots day={day} checked={checked} onJumpDay={props.onJumpDay} aplicar={(d) => diaEnPrueba(d, prueba)} movidas={props.postponed || {}} />
+      <WeekDots day={day} checked={checked} onJumpDay={props.onJumpDay} aplicar={(d) => diaEnPrueba(d, prueba)} movidas={props.postponed || {}} pausedRanges={props.pausedRanges || []} />
 
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>

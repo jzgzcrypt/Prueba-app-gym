@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { A, C, TAP_MIN, TYPE } from "@/design/tokens";
-import { Boton, Check, Chevron, IconoCaja, Segmentado, Tarjeta } from "@/features/ui/aire";
+import { Check, Chevron, IconoCaja, Segmentado, Tarjeta } from "@/features/ui/aire";
 import { DATE_MAP, FLAT_DAYS, WEEKS, claveDia } from "@/domain/plan/calendario";
 import { KpiBlock } from "@/features/semana/KpiBlock";
 import { useArrastrar } from "@/features/semana/arrastrar";
 import { moverTarea } from "@/domain/plan/reprogramar";
 import { resumenActividades } from "@/domain/hoy/actividad-extra";
-import { MOTIVOS_PAUSA, aplicarPausaSemana, pausaDeDia } from "@/domain/plan/pausa";
+import { MOTIVOS_PAUSA, alternarPausaDia, pausaDeDia } from "@/domain/plan/pausa";
 const DIAS_C = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 /** "2026-11-02" -> "lunes 2". */
 const fechaCorta = (iso) => { const f = new Date(iso + "T12:00:00"); return DIAS_C[f.getDay()] + " " + f.getDate(); };
@@ -17,31 +17,14 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
   const week = WEEKS[weekIdx];
   const [kpiOpen, setKpiOpen] = useState(null);
   const [pauseMode, setPauseMode] = useState(false);
-  const [pauseSelection, setPauseSelection] = useState([]);
   const [pauseMotivo, setPauseMotivo] = useState("Festivo");
   const activaRef = useRef(null);
   useEffect(() => {
     activaRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [weekIdx]);
 
-  const weekIsos = week.days.map(d => d.isoDate);
-  const abrirPausa = () => {
-    if (pauseMode) { setPauseMode(false); setPauseSelection([]); return; }
-    const yaPausados = weekIsos.filter(iso => pausaDeDia(pausedRanges, iso));
-    const primero = yaPausados.length ? pausaDeDia(pausedRanges, yaPausados[0]) : null;
-    if (primero && MOTIVOS_PAUSA.includes(primero.label)) setPauseMotivo(primero.label);
-    setPauseSelection(yaPausados);
-    setPauseMode(true);
-  };
-
-  const toggleDaySelection = (iso) => {
-    setPauseSelection(prev => prev.includes(iso) ? prev.filter(k => k !== iso) : [...prev, iso]);
-  };
-
-  const confirmPause = () => {
-    setPausedRanges(prev => aplicarPausaSemana(prev, weekIsos, pauseSelection, pauseMotivo));
-    setPauseSelection([]);
-    setPauseMode(false);
+  const toggleDayPause = (iso) => {
+    setPausedRanges(prev => alternarPausaDia(prev, iso, pauseMotivo));
   };
 
   // Lo que hay en cada dia: la suya (si no se fue) y la que llego de otro.
@@ -76,22 +59,18 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
       <div style={{ fontSize: 14, fontWeight: 600, color: C.textDim }}>{week.dates}{week.extra ? " · +5 km" : ""}</div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
         <div style={{ ...TYPE.screenTitle, color: C.text }}>Semana {week.planN || week.n}</div>
-        <button className="btn" onClick={abrirPausa} style={{
+        <button className="btn" onClick={() => setPauseMode(!pauseMode)} style={{
           fontSize: 15, fontWeight: 600, color: A.azul, minHeight: TAP_MIN, marginBottom: 2,
-        }}>{pauseMode ? "Cancelar" : "Pausa"}</button>
+        }}>{pauseMode ? "Listo" : "Pausa"}</button>
       </div>
 
       {pauseMode && (
-        <Tarjeta data-pausa-panel style={{ padding: "12px 14px", marginTop: 8 }}>
+        <Tarjeta data-pausa-panel style={{ padding: "10px 12px", marginTop: 8 }}>
           <Segmentado
             opciones={MOTIVOS_PAUSA.map(m => [m, m])}
             valor={pauseMotivo}
             cambiar={setPauseMotivo}
-            style={{ marginBottom: 10 }}
           />
-          <Boton tipo="oscuro" onClick={confirmPause}>
-            {pauseSelection.length ? "Guardar · " + pauseSelection.length + (pauseSelection.length === 1 ? " día" : " días") : "Quitar pausas"}
-          </Boton>
         </Tarjeta>
       )}
 
@@ -131,14 +110,13 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
           const paused = !!pausaInfo;
           const noHecha = !done && !movida && !paused && day.tipo !== "libre" && (salida === "pasa" || iso < todayIso);
           const isT = DATE_MAP[day.date] === todayIso;
-          const selected = pauseSelection.includes(iso);
           const [ico, tono] = iconoDe(day);
           return (
             <button key={i} className="btn" data-dia-semana={iso} {...filaProps(i)}
-              onClick={() => { if (tragarClic()) return; if (pauseMode) toggleDaySelection(iso); else jumpToDay(weekIdx, i); }} style={{
+              onClick={() => { if (tragarClic()) return; if (pauseMode) toggleDayPause(iso); else jumpToDay(weekIdx, i); }} style={{
               width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 12, padding: "11px 16px", minHeight: 64,
               borderTop: i ? "1px solid " + C.divider : "none",
-              background: arrastre && arrastre.sobre === i ? A.fondo.azul : selected ? A.fondo.azul : isT ? "#F0F6FF" : C.card,
+              background: arrastre && arrastre.sobre === i ? A.fondo.azul : (pauseMode && paused) ? A.fondo.azul : isT ? "#F0F6FF" : C.card,
               position: "relative", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none",
               ...(arrastre && arrastre.desde === i ? { transform: "translateY(" + arrastre.dy + "px) scale(1.02)", zIndex: 2,
                   boxShadow: "0 8px 24px rgba(0,0,0,.15)", borderRadius: 14, transition: "none" } : { transition: "background .15s" }) }}>
@@ -159,7 +137,7 @@ export function SemanaScreen({ weekIdx, setWeekIdx, jumpToDay, checked, todayIso
                   return sub ? <div style={{ fontSize: 12.5, fontWeight: 500, marginTop: 1, color: C.textDim }}>{sub}</div> : null;
                 })()}
               </div>
-              {pauseMode ? <Check hecho={selected} color={A.azul} />
+              {pauseMode ? <Check hecho={paused} color={A.azul} />
                 : paused ? <span data-en-pausa style={{ fontSize: 12, fontWeight: 600, color: C.textDim, background: "#EFEFF4", padding: "4px 10px", borderRadius: 999, flexShrink: 0 }}>{pausaInfo.label}</span>
                 : day.tipo === "libre" ? <Chevron />
                 : movida ? null

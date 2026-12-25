@@ -2,13 +2,14 @@
 
 import { A, C } from "@/design/tokens";
 import { DATE_MAP, WEEKS, claveDia, todayLocalIso } from "@/domain/plan/calendario";
+import { pausaDeDia } from "@/domain/plan/pausa";
 
 /**
  * La semana en 7 circulos (estilo Aire): la letra del dia encima; dentro, el
  * numero o un check si esta hecho. El dia que estas viendo, en azul. Toca
  * uno para ir a el.
  */
-export function WeekDots({ day, checked, onJumpDay, aplicar = (d) => d, movidas = {} }) {
+export function WeekDots({ day, checked, onJumpDay, aplicar = (d) => d, movidas = {}, pausedRanges = [] }) {
   const week = WEEKS[day.weekIdx];
   const todayIso = todayLocalIso();
   return (
@@ -18,13 +19,14 @@ export function WeekDots({ day, checked, onJumpDay, aplicar = (d) => d, movidas 
         const iso = claveDia(d), m = movidas[iso];
         const llegadas = Object.keys(movidas).filter(o => movidas[o] === iso);
         const done = (!m && !!checked[iso]) || llegadas.some(o => checked[o]) || (d.tipo === "libre" && !!checked[iso]);
+        const paused = !!pausaDeDia(pausedRanges, iso);
         const noHecha = !done && m === "pasa" && !llegadas.length;
         const isRest = d.tipo === "libre";
         const isCurrent = i === day.dayIdx;
         const isToday = DATE_MAP[d.date] === todayIso;
         const num = String(d.date).split(" ")[0];
         const fondo = isCurrent ? A.azul : done ? A.fondo.verde : "#fff";
-        const color = isCurrent ? "#fff" : done ? A.verde : isRest || noHecha ? C.textFaint : C.text;
+        const color = isCurrent ? "#fff" : done ? A.verde : isRest || noHecha || paused ? C.textFaint : C.text;
         return (
           <button key={i} className="btn" onClick={() => onJumpDay(day.weekIdx, i)} aria-label={d.dow + " " + d.date}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, padding: 0 }}>
